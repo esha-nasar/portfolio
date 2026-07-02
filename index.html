@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Esha Nasar — AI Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#06061a;
+  --bg2:#0c0c22;
+  --bg3:#111130;
+  --border:rgba(255,255,255,0.06);
+  --bh:rgba(255,255,255,0.12);
+  --text:#f0f0f8;
+  --muted:#787890;
+  --m2:#aaaabc;
+  --indigo:#6366f1;
+  --i2:#818cf8;
+  --violet:#a78bfa;
+  --green:#34d399;
+  --pink:#ec4899;
+  --glow:rgba(99,102,241,0.12);
+  --fd:'Syne',sans-serif;
+  --fb:'Inter',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:16px;line-height:1.7;overflow-x:hidden}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");background-size:256px;pointer-events:none;z-index:0;opacity:0.7}
+
+/* PROGRESS BAR */
+#progress{position:fixed;top:0;left:0;height:2px;width:0%;background:linear-gradient(90deg,var(--indigo),var(--violet),var(--pink));z-index:9999;transition:width 0.08s}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:1rem 2.5rem;display:flex;align-items:center;justify-content:space-between;background:rgba(6,6,26,0.8);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);transition:background .3s}
+.nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--indigo),var(--violet));border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:800;font-size:13px;color:#fff;letter-spacing:-.02em}
+.nav-name{font-family:var(--fd);font-weight:600;font-size:.95rem;color:var(--text)}
+.nav-name span{color:var(--i2)}
+.nav-links{display:flex;align-items:center;gap:2.2rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.84rem;font-weight:500;letter-spacing:.02em;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.nav-hire{background:var(--indigo)!important;color:#fff!important;padding:.4rem 1.1rem;border-radius:6px;font-size:.78rem!important;font-weight:700!important;letter-spacing:.05em;text-transform:uppercase;transition:background .2s,transform .15s!important}
+.nav-hire:hover{background:var(--i2)!important;transform:translateY(-1px)}
+.nav-hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px}
+.nav-hamburger span{width:22px;height:1.5px;background:var(--m2);display:block;transition:.3s}
+.mobile-menu{display:none}
+
+section{position:relative;z-index:1}
+.container{max-width:1100px;margin:0 auto;padding:0 2.5rem}
+.section-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--indigo);margin-bottom:.6rem}
+.section-title{font-family:var(--fd);font-size:clamp(2rem,4vw,2.9rem);font-weight:700;letter-spacing:-.025em;line-height:1.08;margin-bottom:.75rem}
+.section-sub{color:var(--m2);font-size:.95rem;font-weight:300;max-width:520px;line-height:1.85}
+.div-line{height:1px;background:linear-gradient(90deg,transparent,var(--bh),transparent)}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;padding:9rem 0 5rem;overflow:hidden}
+#hero::before{content:'';position:absolute;top:-25%;right:-8%;width:700px;height:700px;background:radial-gradient(circle,rgba(99,102,241,0.13) 0%,transparent 65%);pointer-events:none;z-index:0}
+#hero::after{content:'';position:absolute;bottom:-15%;left:-5%;width:500px;height:500px;background:radial-gradient(circle,rgba(167,139,250,0.07) 0%,transparent 65%);pointer-events:none;z-index:0}
+.hero-inner{max-width:800px;position:relative;z-index:1}
+
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(52,211,153,0.07);border:1px solid rgba(52,211,153,0.2);border-radius:999px;padding:.3rem 1rem .3rem .75rem;font-size:.78rem;font-weight:500;color:var(--green);margin-bottom:2rem;letter-spacing:.03em}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+
+.hero-name{font-family:var(--fd);font-size:clamp(4rem,9vw,7.5rem);font-weight:800;line-height:.93;letter-spacing:-.04em;margin-bottom:1.25rem}
+.hero-name .g{background:linear-gradient(135deg,#6366f1 0%,#a78bfa 50%,#ec4899 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.hero-role{font-family:var(--fd);font-size:clamp(1rem,2.5vw,1.4rem);font-weight:600;color:var(--m2);margin-bottom:1.75rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-height:2rem}
+.role-pre{color:var(--m2)}
+#tw{color:var(--i2)}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--indigo);margin-left:1px;animation:blink .75s step-start infinite;vertical-align:middle;border-radius:1px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.hero-bio{font-size:1rem;color:var(--m2);max-width:610px;margin-bottom:2.5rem;font-weight:300;line-height:1.9}
+.hero-bio strong{color:var(--text);font-weight:500}
+
+.hero-actions{display:flex;gap:.9rem;flex-wrap:wrap;margin-bottom:3.5rem}
+.btn-primary{display:inline-flex;align-items:center;gap:7px;background:var(--indigo);color:#fff;padding:.78rem 1.8rem;border-radius:8px;font-weight:600;font-size:.9rem;text-decoration:none;letter-spacing:.015em;transition:background .2s,transform .15s,box-shadow .2s;box-shadow:0 0 32px rgba(99,102,241,.28)}
+.btn-primary:hover{background:var(--i2);transform:translateY(-2px);box-shadow:0 0 48px rgba(99,102,241,.45)}
+.btn-ghost{display:inline-flex;align-items:center;gap:7px;background:transparent;color:var(--text);padding:.78rem 1.8rem;border-radius:8px;font-weight:500;font-size:.9rem;text-decoration:none;border:1px solid var(--bh);transition:border-color .2s,background .2s,transform .15s}
+.btn-ghost:hover{border-color:var(--indigo);background:var(--glow);transform:translateY(-2px)}
+
+.hero-stats{display:flex;gap:3.5rem;flex-wrap:wrap;padding-top:.25rem}
+.stat-val{font-family:var(--fd);font-size:2.2rem;font-weight:800;display:block;line-height:1;color:var(--text)}
+.stat-lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:6px;display:block}
+
+/* SERVICES */
+#services{padding:7.5rem 0}
+.sec-head{margin-bottom:3.5rem}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.svc-card{background:var(--bg2);padding:2rem 1.75rem;position:relative;overflow:hidden;transition:background .3s}
+.svc-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--indigo),transparent);opacity:0;transition:opacity .3s}
+.svc-card:hover{background:var(--bg3)}
+.svc-card:hover::after{opacity:1}
+.svc-num{font-family:var(--fd);font-size:2.8rem;font-weight:800;color:rgba(99,102,241,.05);line-height:1;display:block;margin-bottom:.6rem}
+.svc-icon{font-size:1.5rem;display:block;margin-bottom:.75rem}
+.svc-name{font-family:var(--fd);font-size:.98rem;font-weight:700;color:var(--text);margin-bottom:.45rem}
+.svc-desc{font-size:.83rem;color:var(--muted);line-height:1.72;font-weight:300;margin-bottom:.9rem}
+.svc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.stag{font-size:.67rem;padding:2px 8px;border-radius:4px;background:var(--glow);color:var(--i2);border:1px solid rgba(99,102,241,.16);font-weight:500}
+
+/* PROJECTS */
+#projects{padding:7.5rem 0}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
+.proj-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .3s,transform .3s}
+.proj-card:hover{border-color:rgba(99,102,241,.28);transform:translateY(-4px)}
+.proj-thumb{height:156px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative}
+.proj-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(99,102,241,.07),rgba(167,139,250,.07))}
+.proj-body{padding:1.5rem;flex:1;display:flex;flex-direction:column}
+.proj-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.75rem}
+.ptag{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.08);color:var(--i2);border:1px solid rgba(99,102,241,.15)}
+.ptag.g{background:rgba(52,211,153,.08);color:var(--green);border-color:rgba(52,211,153,.15)}
+.proj-name{font-family:var(--fd);font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.proj-desc{font-size:.83rem;color:var(--muted);line-height:1.72;font-weight:300;flex:1;margin-bottom:.75rem}
+.proj-metric{font-size:.76rem;color:var(--green);font-weight:600;background:rgba(52,211,153,.07);padding:.22rem .75rem;border-radius:4px;display:inline-block;margin-bottom:.9rem;border:1px solid rgba(52,211,153,.15)}
+.proj-link{font-size:.74rem;color:var(--i2);font-weight:600;text-decoration:none;text-transform:uppercase;letter-spacing:.06em;opacity:.5;transition:opacity .2s}
+.proj-link:hover{opacity:1}
+
+/* SKILLS */
+#skills{padding:7.5rem 0}
+.skills-layout{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+.skill-group{margin-bottom:1.75rem}
+.skill-group-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--indigo);margin-bottom:.7rem}
+.skill-chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:.8rem;padding:5px 13px;border-radius:6px;background:var(--bg2);border:1px solid var(--border);color:var(--text);font-weight:400;transition:border-color .2s,background .2s;cursor:default}
+.chip:hover{border-color:var(--indigo);background:var(--glow)}
+.certs-head{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:1rem;margin-top:.2rem}
+.certs-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cert-item{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:.6rem .85rem;font-size:.75rem;color:var(--m2);transition:border-color .2s,color .2s;line-height:1.4}
+.cert-item:hover{border-color:var(--indigo);color:var(--text)}
+
+/* EXPERIENCE */
+#experience{padding:7.5rem 0}
+.exp-head{margin-bottom:2.5rem}
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:0;top:8px;bottom:0;width:1px;background:linear-gradient(to bottom,var(--indigo),transparent)}
+.tl-item{position:relative;padding-bottom:2.75rem}
+.tl-item::before{content:'';position:absolute;left:-2.3rem;top:8px;width:9px;height:9px;border-radius:50%;background:var(--indigo);box-shadow:0 0 12px rgba(99,102,241,.7)}
+.tl-current::before{animation:glow-pulse 2s ease-in-out infinite}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 8px rgba(99,102,241,.7)}50%{box-shadow:0 0 18px rgba(99,102,241,1)}}
+.tl-meta{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.3rem}
+.tl-period{font-size:.7rem;font-weight:700;color:var(--i2);text-transform:uppercase;letter-spacing:.08em}
+.tl-loc{font-size:.7rem;color:var(--muted)}
+.tl-badge{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:1px 8px;border-radius:999px;background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.2)}
+.tl-role{font-family:var(--fd);font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:.15rem}
+.tl-co{font-size:.88rem;color:var(--i2);margin-bottom:.8rem}
+.tl-bullets{list-style:none;display:flex;flex-direction:column;gap:5px}
+.tl-bullets li{font-size:.84rem;color:var(--muted);padding-left:1.1rem;position:relative;line-height:1.65;font-weight:300}
+.tl-bullets li::before{content:'›';position:absolute;left:0;color:var(--bh)}
+
+/* ABOUT / EDUCATION */
+#about{padding:7.5rem 0}
+.about-layout{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+.about-text p{color:var(--m2);font-weight:300;margin-bottom:1.25rem;line-height:1.9;font-size:.95rem}
+.about-text p strong{color:var(--text);font-weight:500}
+.edu-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.25rem}
+.edu-degree{font-family:var(--fd);font-weight:700;font-size:1rem;margin-bottom:.25rem}
+.edu-inst{color:var(--i2);font-size:.87rem;margin-bottom:.35rem}
+.edu-detail{color:var(--muted);font-size:.78rem}
+
+/* DEMO */
+#demo{padding:7.5rem 0}
+.demo-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:5rem 3rem;text-align:center;position:relative;overflow:hidden}
+.demo-box::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(99,102,241,.1),transparent 65%);pointer-events:none}
+.demo-box::after{content:'';position:absolute;bottom:-60px;right:-60px;width:250px;height:250px;background:radial-gradient(circle,rgba(167,139,250,.07),transparent 65%);pointer-events:none}
+.demo-emoji{font-size:3.5rem;display:block;margin-bottom:1.5rem;position:relative;z-index:1}
+.demo-box .section-tag,.demo-box .section-title,.demo-box .section-sub{position:relative;z-index:1}
+.demo-box .section-sub{margin:.75rem auto 2.5rem;text-align:center}
+.demo-actions{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.demo-note{margin-top:1.5rem;font-size:.77rem;color:var(--muted);position:relative;z-index:1}
+.demo-chips{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.25rem;position:relative;z-index:1}
+.demo-chip{font-size:.7rem;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);font-weight:500}
+
+/* CONTACT */
+#contact{padding:7.5rem 0}
+.contact-box{max-width:680px;margin:0 auto;text-align:center}
+.contact-box .section-sub{margin:.75rem auto 2.5rem}
+.contact-links{display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap}
+.contact-card{display:flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:.78rem 1.3rem;text-decoration:none;color:var(--text);font-size:.875rem;font-weight:500;transition:border-color .2s,background .2s,transform .2s}
+.contact-card:hover{border-color:var(--indigo);background:var(--glow);transform:translateY(-2px)}
+.cc-icon{font-size:1rem}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:2rem 2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;z-index:1}
+.footer-brand{font-family:var(--fd);font-size:.9rem;font-weight:700;text-decoration:none;color:var(--text)}
+.footer-brand span{color:var(--indigo)}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{font-size:.76rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--text)}
+.footer-copy{font-size:.75rem;color:var(--muted)}
+
+/* SCROLL ANIMATIONS */
+.anim{opacity:0;transform:translateY(26px);transition:opacity .72s ease,transform .72s ease}
+.anim.vis{opacity:1;transform:translateY(0)}
+.anim.d1{transition-delay:.1s}
+.anim.d2{transition-delay:.2s}
+.anim.d3{transition-delay:.3s}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .skills-layout,.about-layout{grid-template-columns:1fr;gap:3rem}
+}
+@media(max-width:640px){
+  nav{padding:1rem 1.5rem}
+  .nav-links{display:none}
+  .nav-hamburger{display:flex}
+  .container{padding:0 1.5rem}
+  .hero-stats{gap:2rem}
+  .demo-box{padding:3rem 1.5rem}
+  footer{flex-direction:column;align-items:flex-start;padding:1.75rem 1.5rem}
+  .footer-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-brand">
+    <div class="nav-mark">EN</div>
+    <span class="nav-name">Esha <span>Nasar</span></span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact" class="nav-hire">Hire Me</a></li>
+  </ul>
+  <div class="nav-hamburger" id="ham" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner anim">
+      <div class="hero-badge"><span class="badge-dot"></span>Available for Freelance Projects</div>
+      <h1 class="hero-name">Esha <span class="g">Nasar</span></h1>
+      <div class="hero-role">
+        <span class="role-pre">I build</span>
+        <span id="tw"></span><span class="caret"></span>
+      </div>
+      <p class="hero-bio">AI Engineer from Lahore, Pakistan with <strong>3+ years architecting and deploying production AI systems</strong> across <strong>Azure, GCP, and on-premise</strong>. I design voice agents, RAG pipelines, agentic workflows, and full-stack AI applications — currently engineering AI solutions at <strong>Legacy AI LLC</strong> and open to global freelance engagements.</p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn-primary">View My Work →</a>
+        <a href="#contact" class="btn-ghost">Get in Touch</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <span class="stat-val" data-count="3" data-suffix="+">0+</span>
+          <span class="stat-lbl">Years in AI</span>
+        </div>
+        <div>
+          <span class="stat-val" data-count="10" data-suffix="+">0+</span>
+          <span class="stat-lbl">AI Platforms</span>
+        </div>
+        <div>
+          <span class="stat-val" data-count="80" data-suffix="%">0%</span>
+          <span class="stat-lbl">Process Time Saved</span>
+        </div>
+        <div>
+          <span class="stat-val">2</span>
+          <span class="stat-lbl">Cloud Platforms</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="sec-head anim">
+      <p class="section-tag">What I Build</p>
+      <h2 class="section-title">End-to-End AI Solutions</h2>
+      <p class="section-sub">From a single chatbot to a full multi-channel AI system — I design, build, and deploy what your business actually needs.</p>
+    </div>
+    <div class="svc-grid anim">
+      <div class="svc-card">
+        <span class="svc-num">01</span>
+        <span class="svc-icon">🎙️</span>
+        <div class="svc-name">Voice Agents</div>
+        <div class="svc-desc">AI-powered voice agents for inbound and outbound calls. Human-like, context-aware, and available 24/7 for support, sales, and appointment scheduling.</div>
+        <div class="svc-tags"><span class="stag">Voiceflow</span><span class="stag">Twilio</span><span class="stag">GPT-4</span></div>
+      </div>
+      <div class="svc-card">
+        <span class="svc-num">02</span>
+        <span class="svc-icon">📞</span>
+        <div class="svc-name">Call Agents</div>
+        <div class="svc-desc">Automated call handling with real-time transcription and sentiment analysis. Handles lead qualification, booking, and customer support at scale.</div>
+        <div class="svc-tags"><span class="stag">Twilio</span><span class="stag">OpenAI</span><span class="stag">Realtime API</span></div>
+      </div>
+      <div class="svc-card">
+        <span class="svc-num">03</span>
+        <span class="svc-icon">💬</span>
+        <div class="svc-name">Chat Agents & RAG Bots</div>
+        <div class="svc-desc">Multi-platform chat agents powered by GPT-4, Claude, or Gemini. RAG-enabled for accurate, knowledge-grounded answers from your own documents.</div>
+        <div class="svc-tags"><span class="stag">RAG</span><span class="stag">Pinecone</span><span class="stag">Claude</span></div>
+      </div>
+      <div class="svc-card">
+        <span class="svc-num">04</span>
+        <span class="svc-icon">📱</span>
+        <div class="svc-name">WhatsApp Business Agents</div>
+        <div class="svc-desc">End-to-end WhatsApp automation — sales funnels, support bots, and broadcast systems integrated seamlessly with your existing workflows and CRM.</div>
+        <div class="svc-tags"><span class="stag">2Chat</span><span class="stag">Whapi</span><span class="stag">n8n</span></div>
+      </div>
+      <div class="svc-card">
+        <span class="svc-num">05</span>
+        <span class="svc-icon">🧑‍💻</span>
+        <div class="svc-name">Live AI Avatars</div>
+        <div class="svc-desc">Lifelike interactive AI avatar experiences embedded in your website or app — for onboarding, sales pitches, or customer engagement that converts.</div>
+        <div class="svc-tags"><span class="stag">LiveAvatar</span><span class="stag">WebRTC</span><span class="stag">LLM</span></div>
+      </div>
+      <div class="svc-card">
+        <span class="svc-num">06</span>
+        <span class="svc-icon">🌐</span>
+        <div class="svc-name">Website AI Integration</div>
+        <div class="svc-desc">Embed all of the above seamlessly into your website or web app. Full-stack development with React, Next.js, and FastAPI — clean UI, production-ready code.</div>
+        <div class="svc-tags"><span class="stag">React</span><span class="stag">Next.js</span><span class="stag">FastAPI</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="sec-head anim">
+      <p class="section-tag">Portfolio</p>
+      <h2 class="section-title">Featured Projects</h2>
+      <p class="section-sub">Production AI systems built for real clients — with measurable outcomes and real infrastructure.</p>
+    </div>
+    <div class="proj-grid">
+      <div class="proj-card anim">
+        <div class="proj-thumb">🎙️</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Vapi</span><span class="ptag">Claude Sonnet</span><span class="ptag g">Cartesia TTS</span><span class="ptag g">Deepgram</span></div>
+          <div class="proj-name">AI Voice Agent — Real Estate Scheduler</div>
+          <div class="proj-desc">Inbound voice agent for a real estate agency — books, reschedules, and cancels property showings, answers listing questions from a knowledge base, and transfers to a human agent when needed. Built on Vapi with Claude Sonnet, Cartesia TTS, and Deepgram STT for natural, humanlike conversation.</div>
+          <a href="demo-voice-agent.html" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d1">
+        <div class="proj-thumb">🗄️</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Azure</span><span class="ptag">RAG</span><span class="ptag g">Cognitive Search</span></div>
+          <div class="proj-name">Enterprise RAG System</div>
+          <div class="proj-desc">Knowledge retrieval platform using Azure Cognitive Search and Foundry embeddings. Fully conversational AI interface built for enterprise lender onboarding.</div>
+          <div class="proj-metric">↓ 80% Document Processing Time</div>
+          <a href="demo-rag-system.html" class="proj-link" target="_blank">View Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d2">
+        <div class="proj-thumb">🤝</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">n8n</span></div>
+          <div class="proj-name">B2B SaaS Lead Qualification Bot</div>
+          <div class="proj-desc">Pre-screens inbound prospects by company size, industry, and role before they reach the sales team. Structured diagnostic conversation feeding a scoring workflow that routes qualified leads to booking and cold leads to nurture.</div>
+          <a href="https://creator.voiceflow.com/share/6a34812f6565341e75eb4a43/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d2">
+        <div class="proj-thumb">🏥</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">n8n</span></div>
+          <div class="proj-name">Healthcare Clinic Bot</div>
+          <div class="proj-desc">Guides patients through treatment options, answers clinical FAQs, and collects intake information — with strict guardrails that prevent out-of-scope medical advice and escalate complex cases to staff.</div>
+          <a href="https://creator.voiceflow.com/share/6a347b01a24d9c95963089c0/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim">
+        <div class="proj-thumb">✈️</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">n8n</span></div>
+          <div class="proj-name">Luxury Travel Concierge Bot</div>
+          <div class="proj-desc">Handles guest enquiries, destination recommendations, and booking lead capture for a premium travel brand. Tone-controlled to match a luxury brand voice with seamless human handoff for high-value enquiries.</div>
+          <a href="https://creator.voiceflow.com/share/6a34890f563f706fcb829d4a/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d1">
+        <div class="proj-thumb">🏠</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">n8n</span></div>
+          <div class="proj-name">Real Estate Agency Bot</div>
+          <div class="proj-desc">Handles property enquiries, buyer and seller consultations, and rental questions around the clock. Captures lead details conversationally and routes them via n8n to the agency team with full enquiry context.</div>
+          <a href="https://creator.voiceflow.com/share/6a2f6444412602e6a1589ac2/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d2">
+        <div class="proj-thumb">🦶</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">n8n</span></div>
+          <div class="proj-name">Pedorthic Shoe Store Bot</div>
+          <div class="proj-desc">Helps visitors identify the right footwear or orthotics for their condition — plantar fasciitis, flat feet, diabetic foot care — and drives bookings for the store's free 30-minute foot assessment.</div>
+          <a href="https://creator.voiceflow.com/share/6a348937a24d9c959630d33a/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim">
+        <div class="proj-thumb">🏭</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">n8n</span></div>
+          <div class="proj-name">Manufacturing RFQ Bot</div>
+          <div class="proj-desc">Built for an ISO 9001 / ISO 13485 certified injection molding manufacturer. Handles supplier qualification queries, mold building timelines, and structured RFQ capture routed to the engineering team via n8n.</div>
+          <a href="https://creator.voiceflow.com/share/6a348160677246c35413ad12/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d1">
+        <div class="proj-thumb">🧘</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">n8n</span></div>
+          <div class="proj-name">Meditation Institute Bot</div>
+          <div class="proj-desc">Guides prospective students toward the right programme — personal practice, certified teacher training, or corporate wellness — and captures enrolment leads with programme interest context for the admissions team.</div>
+          <a href="https://creator.voiceflow.com/share/6a347e61677246c354139b40/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d2">
+        <div class="proj-thumb">🎣</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">Shopify</span><span class="ptag g">n8n</span></div>
+          <div class="proj-name">E-Commerce Fishing Brand Bot</div>
+          <div class="proj-desc">Shopping assistant for an angler-run fishing tackle brand. Recommends lures by species and fishing style, handles shipping and returns queries, and escalates complex support tickets via n8n — deployed on Shopify.</div>
+          <a href="https://creator.voiceflow.com/share/6a34820f677246c35413ad65/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim">
+        <div class="proj-thumb">🔨</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">n8n</span></div>
+          <div class="proj-name">Fencing & Gate Contractor Bot</div>
+          <div class="proj-desc">Confirms service area, explains gate automation and fencing options, and books free site visits for a trades contractor. Captures job type and location alongside contact details and notifies the owner instantly via n8n.</div>
+          <a href="https://creator.voiceflow.com/share/6a34895465cd350588435feb/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d2">
+        <div class="proj-thumb">📊</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Power BI</span><span class="ptag">Power Platform</span><span class="ptag g">Dataverse</span></div>
+          <div class="proj-name">Enterprise BI Dashboard Suite</div>
+          <div class="proj-desc">End-to-end Power BI reporting — requirement gathering, stakeholder presentations, and dashboard delivery with real-time business insights and outcome alignment.</div>
+          <a href="demo-bi-dashboard.html" class="proj-link" target="_blank">View Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim">
+        <div class="proj-thumb">💬</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">FastAPI</span><span class="ptag">ReAct</span><span class="ptag g">LLM</span></div>
+          <div class="proj-name">Text-to-SQL AI Assistant</div>
+          <div class="proj-desc">Natural language database query system using ReAct prompting methodology. Non-technical users query enterprise databases in plain English via a FastAPI backend.</div>
+          <a href="demo-text-to-sql.html" class="proj-link" target="_blank">View Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d1">
+        <div class="proj-thumb">🌿</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">CNN</span><span class="ptag">Deep Learning</span><span class="ptag g">Computer Vision</span></div>
+          <div class="proj-name">CaneGuard — Disease Detector</div>
+          <div class="proj-desc">Deep learning sugarcane disease detection system with 8-category CNN classification. Capstone project with high-accuracy image-based agricultural diagnosis.</div>
+          <a href="demo-caneguard.html" class="proj-link" target="_blank">View Live Demo →</a>
+        </div>
+      </div>
+      <div class="proj-card anim d2">
+        <div class="proj-thumb">⚡</div>
+        <div class="proj-body">
+          <div class="proj-tags"><span class="ptag">Azure NLP</span><span class="ptag">Flask</span><span class="ptag g">NER</span></div>
+          <div class="proj-name">Call Analysis AI Bot</div>
+          <div class="proj-desc">Azure Text Analytics-powered call analysis with named entity recognition. Automatically extracts key entities, sentiments, and action items from call transcripts.</div>
+          <a href="demo-call-analysis.html" class="proj-link" target="_blank">View Live Demo →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="skills-layout">
+      <div class="anim">
+        <p class="section-tag">Technical Stack</p>
+        <h2 class="section-title" style="margin-bottom:2.5rem">My Toolkit</h2>
+        <div class="skill-group">
+          <div class="skill-group-label">AI & Automation</div>
+          <div class="skill-chips">
+            <span class="chip">n8n</span><span class="chip">Voiceflow</span><span class="chip">Twilio</span><span class="chip">2Chat</span><span class="chip">Whapi</span><span class="chip">Copilot Studio</span><span class="chip">LangChain</span><span class="chip">LangGraph</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-label">AI Models & Frameworks</div>
+          <div class="skill-chips">
+            <span class="chip">OpenAI GPT</span><span class="chip">Anthropic Claude</span><span class="chip">Google Gemini</span><span class="chip">Mistral</span><span class="chip">RAG Pipelines</span><span class="chip">LLM Fine-Tuning</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-label">Cloud & DevOps</div>
+          <div class="skill-chips">
+            <span class="chip">Azure AI Foundry</span><span class="chip">Azure Cognitive Search</span><span class="chip">Azure DevOps</span><span class="chip">GCP (Vertex AI)</span><span class="chip">GCP Cloud Run</span><span class="chip">Docker</span><span class="chip">Power Platform</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-label">Backend & APIs</div>
+          <div class="skill-chips">
+            <span class="chip">FastAPI</span><span class="chip">Flask</span><span class="chip">ASP.NET Core</span><span class="chip">.NET Framework</span><span class="chip">Node.js</span><span class="chip">Python</span><span class="chip">REST APIs</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-label">Frontend & Web</div>
+          <div class="skill-chips">
+            <span class="chip">React.js</span><span class="chip">Next.js</span><span class="chip">Tailwind CSS</span><span class="chip">HTML5 / CSS3</span><span class="chip">JavaScript</span>
+          </div>
+        </div>
+      </div>
+      <div class="anim d1" style="padding-top:4rem">
+        <p class="certs-head">Certifications</p>
+        <div class="certs-grid">
+          <div class="cert-item">Introduction to Gen AI</div>
+          <div class="cert-item">Introduction to LLMs</div>
+          <div class="cert-item">Building RAG — Azure AI Foundry</div>
+          <div class="cert-item">AI Fundamentals for Data</div>
+          <div class="cert-item">Azure Cloud Fundamentals</div>
+          <div class="cert-item">Power Platform Foundations</div>
+          <div class="cert-item">Copilot Studio</div>
+          <div class="cert-item">Power Pages / Apps / Automate</div>
+          <div class="cert-item">Azure DevOps Fundamentals</div>
+          <div class="cert-item">Responsive Web Design</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="exp-head anim">
+      <p class="section-tag">Background</p>
+      <h2 class="section-title">Experience</h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item tl-current anim">
+        <div class="tl-meta">
+          <span class="tl-period">Mar 2026 — Present</span>
+          <span class="tl-loc">Remote</span>
+          <span class="tl-badge">Current</span>
+        </div>
+        <div class="tl-role">AI Engineer</div>
+        <div class="tl-co">Legacy AI LLC</div>
+        <ul class="tl-bullets">
+          <li>Building client-facing AI automation solutions using n8n, Voiceflow, Twilio, 2Chat, and Whapi</li>
+          <li>Designing end-to-end conversational and workflow automation flows for multi-channel communication</li>
+          <li>Collaborating with enterprise clients to define scope and deliver scalable AI-driven solutions</li>
+        </ul>
+      </div>
+      <div class="tl-item anim">
+        <div class="tl-meta">
+          <span class="tl-period">Nov 2025 — Apr 2026</span>
+          <span class="tl-loc">Lahore, Pakistan</span>
+        </div>
+        <div class="tl-role">AI Engineer</div>
+        <div class="tl-co">Stewart Pakistan Pvt Ltd</div>
+        <ul class="tl-bullets">
+          <li>Architected and delivered enterprise lender onboarding system on Azure using Power Platform, Power Pages, Power Automate, and Dataverse</li>
+          <li>Built production RAG solutions with Azure Cognitive Search, Azure AI Foundry embeddings, and Microsoft Copilot Studio — deployed to Azure App Service</li>
+          <li>Fine-tuned domain-specific LLMs with hyperparameter optimization; integrated via Azure OpenAI Service</li>
+          <li>Automated SharePoint–Azure Document Intelligence pipelines reducing document review time significantly</li>
+          <li>Spearheaded Power BI reporting initiatives — led stakeholder requirement sessions, designed dashboards, and aligned expected vs. predicted outcomes</li>
+        </ul>
+      </div>
+      <div class="tl-item anim">
+        <div class="tl-meta">
+          <span class="tl-period">Mar 2024 — Nov 2025</span>
+          <span class="tl-loc">Lahore, Pakistan</span>
+        </div>
+        <div class="tl-role">Associate Software Engineer</div>
+        <div class="tl-co">Stewart Pakistan Pvt Ltd</div>
+        <ul class="tl-bullets">
+          <li>Built intelligent automation pipeline using Playwright and GPT-4 Vision for image data extraction — deployed on Azure Functions</li>
+          <li>Developed FastAPI text-to-SQL system using ReAct prompting; containerized with Docker and deployed to GCP Cloud Run</li>
+          <li>Implemented enterprise RAG system on Azure Cognitive Search — reduced document processing time by <strong>80%</strong> for lender onboarding</li>
+          <li>Built Azure Text Analytics call analysis bot with NER capabilities, sentiment scoring, and Flask frontend — deployed on Azure App Service</li>
+          <li>Designed SharePoint–Azure Document Intelligence integration pipeline using Power Automate and custom connectors</li>
+        </ul>
+      </div>
+      <div class="tl-item anim">
+        <div class="tl-meta">
+          <span class="tl-period">Aug 2023 — Nov 2023</span>
+          <span class="tl-loc">Lahore, Pakistan</span>
+        </div>
+        <div class="tl-role">Frontend Development Intern</div>
+        <div class="tl-co">PikesSoft</div>
+        <ul class="tl-bullets">
+          <li>Developed responsive web applications using ReactJS in an agile development environment</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-layout">
+      <div class="anim">
+        <p class="section-tag">About Me</p>
+        <h2 class="section-title">Building the future,<br>one agent at a time.</h2>
+        <div class="about-text" style="margin-top:1.5rem">
+          <p>I'm <strong>Esha Nasar</strong>, an AI Engineer based in Lahore, Pakistan with <strong>3+ years</strong> architecting and shipping production AI systems for enterprise clients across the US and Pakistan.</p>
+          <p>I specialize in <strong>agentic AI systems</strong> — autonomous pipelines that don't just respond, but reason and act. Voice agents that handle real calls. WhatsApp automation that closes deals. RAG systems that unlock private knowledge bases. Full-stack AI apps deployed on <strong>Azure and GCP</strong>.</p>
+          <p>I hold a <strong>BS in Computer Science</strong> from University of Central Punjab (CGPA 3.45/4.0). I've led projects from architecture through deployment — including an enterprise lender onboarding system that cut document processing time by 80%.</p>
+        </div>
+        <a href="mailto:esha168nasar@gmail.com" class="btn-primary" style="display:inline-flex;margin-top:1.5rem">Let's work together →</a>
+      </div>
+      <div class="anim d1" style="padding-top:4rem">
+        <div class="edu-card">
+          <div class="edu-degree">BS Computer Science</div>
+          <div class="edu-inst">University of Central Punjab · CGPA 3.45/4.0</div>
+          <div class="edu-detail">2020 – 2024 · Capstone: CaneGuard deep learning disease detector</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- DEMO -->
+<section id="demo">
+  <div class="container">
+    <div class="demo-box anim">
+      <span class="demo-emoji">🤖</span>
+      <p class="section-tag">Live AI Demo</p>
+      <h2 class="section-title">Experience My AI Agent</h2>
+      <p class="section-sub">Test my live AI agents across industries — each one is a real, fully functional demo you can try right now.</p>
+      <div class="demo-actions">
+        <a href="https://creator.voiceflow.com/share/6a34812f6565341e75eb4a43/environment/main/published" target="_blank" class="btn-primary">Try B2B SaaS Bot →</a>
+        <a href="https://creator.voiceflow.com/share/6a347b01a24d9c95963089c0/environment/main/published" target="_blank" class="btn-ghost">Try Healthcare Bot →</a>
+      </div>
+      <div class="demo-chips">
+        <span class="demo-chip">Voiceflow + Claude Sonnet</span>
+        <span class="demo-chip">n8n Automation</span>
+        <span class="demo-chip">Built by Esha Nasar</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-box anim">
+      <p class="section-tag">Get In Touch</p>
+      <h2 class="section-title">Let's Build Something</h2>
+      <p class="section-sub">Whether it's a voice agent, a WhatsApp automation, or a full AI-powered system — tell me what you need and I'll build it.</p>
+      <div class="contact-links">
+        <a href="mailto:esha168nasar@gmail.com" class="contact-card"><span class="cc-icon">✉️</span>esha168nasar@gmail.com</a>
+        <a href="tel:+923164511593" class="contact-card"><span class="cc-icon">📞</span>+92 316 4511593</a>
+        <a href="https://linkedin.com" target="_blank" class="contact-card"><span class="cc-icon">💼</span>LinkedIn</a>
+        <a href="https://upwork.com" target="_blank" class="contact-card"><span class="cc-icon">🔗</span>Hire on Upwork</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="#hero" class="footer-brand">Esha<span>.</span>Nasar</a>
+  <div class="footer-links">
+    <a href="#services">Services</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 Esha Nasar · AI Engineer · Lahore, Pakistan</div>
+</footer>
+
+<script>
+// ============================================================
+// SCROLL PROGRESS BAR
+// ============================================================
+const prog = document.getElementById('progress');
+function updateProgress(){
+  const max = document.body.scrollHeight - window.innerHeight;
+  prog.style.width = (window.scrollY / max * 100) + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+
+// ============================================================
+// NAV: background + active link
+// ============================================================
+const navEl = document.getElementById('nav');
+const sections = document.querySelectorAll('section[id]');
+const navAs = document.querySelectorAll('.nav-links a[href^="#"]');
+window.addEventListener('scroll', function(){
+  navEl.style.background = window.scrollY > 60
+    ? 'rgba(6,6,26,0.97)'
+    : 'rgba(6,6,26,0.8)';
+  let cur = '';
+  sections.forEach(s => { if(window.scrollY >= s.offsetTop - 120) cur = s.id; });
+  navAs.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#'+cur));
+}, {passive:true});
+
+// ============================================================
+// MOBILE MENU
+// ============================================================
+function toggleMenu(){
+  const links = document.getElementById('navLinks');
+  const open = links.style.display === 'flex';
+  links.style.cssText = open ? '' : 'display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(6,6,26,0.98);padding:1.5rem;gap:1.25rem;border-bottom:1px solid rgba(255,255,255,0.06)';
+}
+
+// ============================================================
+// TYPEWRITER
+// ============================================================
+const roles = ['Voice Agents','RAG Chatbots','WhatsApp Bots','AI Pipelines','Live AI Avatars','Full-Stack AI'];
+let ri=0, ci=0, del=false;
+const twEl = document.getElementById('tw');
+function type(){
+  const cur = roles[ri];
+  twEl.textContent = del ? cur.slice(0,--ci) : cur.slice(0,++ci);
+  if(!del && ci===cur.length){ setTimeout(()=>{del=true;},2200); setTimeout(type,2350); return; }
+  if(del && ci===0){ del=false; ri=(ri+1)%roles.length; }
+  setTimeout(type, del ? 45 : 105);
+}
+type();
+
+// ============================================================
+// COUNTER ANIMATION
+// ============================================================
+function animCount(el){
+  const target = parseInt(el.dataset.count);
+  const suffix = el.dataset.suffix || '';
+  const dur = 1800;
+  const t0 = performance.now();
+  function tick(now){
+    const p = Math.min((now-t0)/dur,1);
+    const e = 1-Math.pow(1-p,3);
+    el.textContent = Math.round(e*target)+suffix;
+    if(p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ============================================================
+// SCROLL ANIMATIONS + COUNTERS
+// ============================================================
+let counted = false;
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach((entry,i)=>{
+    if(entry.isIntersecting){
+      setTimeout(()=>{
+        entry.target.classList.add('vis');
+        if(!counted){
+          entry.target.querySelectorAll('[data-count]').forEach(animCount);
+          counted = true;
+        }
+      }, i*55);
+    }
+  });
+},{threshold:0.12});
+document.querySelectorAll('.anim').forEach(el=>io.observe(el));
+
+// Immediately show hero
+document.querySelector('#hero .anim').classList.add('vis');
+setTimeout(()=>{
+  document.querySelectorAll('[data-count]').forEach(animCount);
+  counted=true;
+},600);
+</script>
+</body>
+</html>

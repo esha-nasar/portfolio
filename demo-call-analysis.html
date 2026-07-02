@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Call Analysis AI Bot — Live Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#03080e;
+  --bg2:#06101a;
+  --bg3:#0b1824;
+  --bg4:#10222e;
+  --border:rgba(255,255,255,0.06);
+  --bh:rgba(255,255,255,0.1);
+  --text:#eef4f8;
+  --muted:#5070a0;
+  --m2:#8aaccb;
+  --blue:#0ea5e9;
+  --blue2:#38bdf8;
+  --green:#22c55e;
+  --green2:#4ade80;
+  --red:#f43f5e;
+  --orange:#f59e0b;
+  --purple:#a78bfa;
+  --glow:rgba(14,165,233,0.1);
+  --fd:'Outfit',sans-serif;
+  --fb:'DM Sans',sans-serif;
+  --fm:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:15px;line-height:1.65;min-height:100%}
+
+/* HEADER */
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:.85rem 1.75rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hbrand{display:flex;align-items:center;gap:12px}
+.hicon{width:36px;height:36px;background:linear-gradient(135deg,#0284c7,var(--blue));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.hname{font-family:var(--fd);font-weight:700;font-size:1rem}
+.hname span{color:var(--blue2);font-weight:400;font-size:.85rem;margin-left:6px}
+.hbadges{display:flex;gap:.5rem;flex-wrap:wrap}
+.hb{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:.22rem .7rem;border-radius:999px;border:1px solid}
+.hb-azure{color:var(--blue2);border-color:rgba(56,189,248,.25);background:rgba(14,165,233,.07)}
+.hb-ner{color:var(--purple);border-color:rgba(167,139,250,.25);background:rgba(167,139,250,.07)}
+.hb-live{color:var(--green);border-color:rgba(34,197,94,.25);background:rgba(34,197,94,.07);display:flex;align-items:center;gap:5px}
+.hb-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* LAYOUT */
+.app{max-width:1200px;margin:0 auto;padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+
+/* UPLOAD / SAMPLE */
+.top-row{display:grid;grid-template-columns:1fr auto;gap:1.25rem;align-items:stretch}
+.transcript-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.tc-header{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.tc-title{font-family:var(--fd);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.tc-meta{display:flex;gap:.6rem;align-items:center}
+.tc-badge{font-size:.67rem;font-weight:600;padding:2px 9px;border-radius:4px;background:rgba(14,165,233,.08);color:var(--blue2);border:1px solid rgba(14,165,233,.15)}
+.transcript-body{padding:1.1rem 1.2rem;height:280px;overflow-y:auto;font-family:var(--fm);font-size:.78rem;line-height:1.9;color:var(--m2)}
+.transcript-body::-webkit-scrollbar{width:3px}
+.transcript-body::-webkit-scrollbar-thumb{background:var(--border)}
+.t-line{display:flex;gap:.75rem;margin-bottom:.1rem}
+.t-speaker{font-weight:600;min-width:68px;flex-shrink:0}
+.t-speaker.agent{color:var(--blue2)}
+.t-speaker.cust{color:var(--green2)}
+.t-text{}
+.tc-footer{padding:.75rem 1.2rem;border-top:1px solid var(--border);display:flex;gap:.6rem;align-items:center}
+.sample-btn{display:flex;gap:.4rem;flex-wrap:wrap}
+.sbtn{font-size:.76rem;padding:.3rem .85rem;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--m2);cursor:pointer;transition:border-color .2s,color .2s}
+.sbtn:hover,.sbtn.active{border-color:var(--blue);color:var(--text);background:var(--glow)}
+.analyze-btn{margin-left:auto;background:var(--blue);border:none;border-radius:8px;padding:.5rem 1.3rem;color:#fff;font-family:var(--fd);font-weight:600;font-size:.85rem;cursor:pointer;transition:background .2s,transform .15s;white-space:nowrap}
+.analyze-btn:hover{background:var(--blue2);transform:translateY(-1px)}
+.analyze-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* RESULTS GRID */
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.full-width{grid-column:1/-1}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card-head{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-family:var(--fd);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.card-body{padding:1.2rem}
+
+/* SENTIMENT */
+.sentiment-score{text-align:center;margin-bottom:1.25rem}
+.sent-val{font-family:var(--fd);font-size:3.5rem;font-weight:800;line-height:1}
+.sent-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;margin-top:.4rem;font-weight:600}
+.sent-positive{color:var(--green)}
+.sent-negative{color:var(--red)}
+.sent-neutral{color:var(--orange)}
+.sent-bar{height:6px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-bottom:.6rem}
+.sent-fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.sent-fill-pos{background:linear-gradient(90deg,#16a34a,var(--green))}
+.sent-fill-neg{background:linear-gradient(90deg,#be123c,var(--red))}
+.sent-fill-neu{background:linear-gradient(90deg,#b45309,var(--orange))}
+.sent-row{display:flex;align-items:center;gap:10px;margin-bottom:.4rem}
+.sent-row-label{font-size:.78rem;color:var(--m2);min-width:60px}
+.sent-row-pct{font-family:var(--fm);font-size:.78rem;color:var(--text);min-width:35px;text-align:right}
+.sent-breakdown{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)}
+.sent-bk-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.75rem}
+
+/* ENTITIES */
+.entity-groups{display:flex;flex-direction:column;gap:.85rem}
+.entity-group-label{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.4rem}
+.entity-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.entity-chip{font-size:.78rem;padding:.25rem .8rem;border-radius:6px;font-weight:500;border:1px solid}
+.ent-person{color:#f9a8d4;background:rgba(249,168,212,.08);border-color:rgba(249,168,212,.2)}
+.ent-org{color:var(--blue2);background:rgba(56,189,248,.08);border-color:rgba(56,189,248,.2)}
+.ent-product{color:var(--purple);background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.2)}
+.ent-date{color:var(--orange);background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2)}
+.ent-money{color:var(--green2);background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.2)}
+.ent-location{color:#67e8f9;background:rgba(103,232,249,.08);border-color:rgba(103,232,249,.2)}
+
+/* SUMMARY */
+.summary-text{font-size:.875rem;color:var(--m2);line-height:1.85;font-weight:300}
+.summary-text strong{color:var(--text);font-weight:500}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:1rem}
+.kpi{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.75rem;text-align:center}
+.kpi-val{font-family:var(--fd);font-size:1.5rem;font-weight:800;color:var(--text);display:block}
+.kpi-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:3px;display:block}
+
+/* ACTION ITEMS */
+.action-list{display:flex;flex-direction:column;gap:.55rem}
+.action-item{display:flex;align-items:flex-start;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.7rem .9rem;transition:border-color .2s}
+.action-item:hover{border-color:var(--bh)}
+.action-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);flex-shrink:0;cursor:pointer;margin-top:1px;transition:background .2s,border-color .2s}
+.action-check:hover{border-color:var(--blue)}
+.action-text{font-size:.84rem;color:var(--m2);flex:1;line-height:1.5}
+.action-text strong{color:var(--text)}
+.action-owner{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;padding:1px 8px;border-radius:4px;background:rgba(14,165,233,.08);color:var(--blue2);border:1px solid rgba(14,165,233,.15);white-space:nowrap;flex-shrink:0}
+.action-owner.c{background:rgba(34,197,94,.08);color:var(--green2);border-color:rgba(34,197,94,.15)}
+
+/* TOPIC DETECTION */
+.topic-list{display:flex;flex-direction:column;gap:.55rem}
+.topic-item{display:flex;align-items:center;gap:10px}
+.topic-name{font-size:.84rem;color:var(--m2);min-width:160px}
+.topic-bar-wrap{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.topic-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--blue2));transform:scaleX(0);transform-origin:left;transition:transform 1s ease .2s}
+.topic-pct{font-family:var(--fm);font-size:.75rem;color:var(--blue2);min-width:30px;text-align:right}
+
+/* LOADING */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(3,8,14,.85);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:1.25rem}
+.loading-overlay.show{display:flex}
+.load-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-text{color:var(--m2);font-size:.9rem}
+.load-steps{display:flex;flex-direction:column;gap:.4rem;text-align:center}
+.load-step{font-size:.78rem;color:var(--muted);transition:color .3s}
+.load-step.active{color:var(--blue2)}
+.load-step.done{color:var(--green)}
+
+/* HIDDEN */
+.results-section{display:none}
+.results-section.show{display:block}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="load-spinner"></div>
+  <div class="load-steps">
+    <div class="load-step" id="step1">Transcribing audio to text...</div>
+    <div class="load-step" id="step2">Running Azure Text Analytics NLP pipeline...</div>
+    <div class="load-step" id="step3">Extracting named entities (NER)...</div>
+    <div class="load-step" id="step4">Detecting topics and intent...</div>
+    <div class="load-step" id="step5">Generating call summary and action items...</div>
+  </div>
+</div>
+
+<header>
+  <div class="hbrand">
+    <div class="hicon">⚡</div>
+    <div>
+      <div class="hname">Call Analysis AI Bot <span>/ Live Demo</span></div>
+    </div>
+  </div>
+  <div class="hbadges">
+    <span class="hb hb-azure">Azure Text Analytics</span>
+    <span class="hb hb-ner">NER</span>
+    <span class="hb hb-live"><span class="hb-dot"></span>Live</span>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- TRANSCRIPT INPUT -->
+  <div class="transcript-card">
+    <div class="tc-header">
+      <span class="tc-title">Call Transcript</span>
+      <div class="tc-meta">
+        <span class="tc-badge" id="callDuration">Duration: 8:42</span>
+        <span class="tc-badge" id="callType">Support Call</span>
+      </div>
+    </div>
+    <div class="transcript-body" id="transcriptBody"></div>
+    <div class="tc-footer">
+      <div class="sample-btn">
+        <span class="sbtn active" data-sample="support" onclick="loadSample('support',this)">Support Call</span>
+        <span class="sbtn" data-sample="sales" onclick="loadSample('sales',this)">Sales Call</span>
+        <span class="sbtn" data-sample="complaint" onclick="loadSample('complaint',this)">Complaint</span>
+      </div>
+      <button class="analyze-btn" id="analyzeBtn" onclick="analyzeCall()">Analyze Call →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-section" id="resultsSection">
+    <!-- Summary + KPIs -->
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="card-head">
+        <span class="card-title">Call Summary</span>
+        <span style="font-size:.7rem;color:var(--muted)" id="summaryMeta"></span>
+      </div>
+      <div class="card-body">
+        <p class="summary-text" id="summaryText"></p>
+        <div class="kpi-row" id="kpiRow"></div>
+      </div>
+    </div>
+
+    <div class="results-grid">
+      <!-- Sentiment -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Sentiment Analysis</span></div>
+        <div class="card-body">
+          <div class="sentiment-score">
+            <div class="sent-val" id="sentVal"></div>
+            <div class="sent-label" id="sentLabel"></div>
+          </div>
+          <div class="sent-breakdown">
+            <div class="sent-bk-title">Score Breakdown</div>
+            <div class="sent-row">
+              <span class="sent-row-label">Positive</span>
+              <div class="sent-bar" style="flex:1"><div class="sent-fill sent-fill-pos" id="posBar" style="width:0%"></div></div>
+              <span class="sent-row-pct" id="posVal"></span>
+            </div>
+            <div class="sent-row">
+              <span class="sent-row-label">Neutral</span>
+              <div class="sent-bar" style="flex:1"><div class="sent-fill sent-fill-neu" id="neuBar" style="width:0%"></div></div>
+              <span class="sent-row-pct" id="neuVal"></span>
+            </div>
+            <div class="sent-row">
+              <span class="sent-row-label">Negative</span>
+              <div class="sent-bar" style="flex:1"><div class="sent-fill sent-fill-neg" id="negBar" style="width:0%"></div></div>
+              <span class="sent-row-pct" id="negVal"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entities -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Named Entities (NER)</span></div>
+        <div class="card-body">
+          <div class="entity-groups" id="entityGroups"></div>
+        </div>
+      </div>
+
+      <!-- Topics -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Topic Detection</span></div>
+        <div class="card-body">
+          <div class="topic-list" id="topicList"></div>
+        </div>
+      </div>
+
+      <!-- Action Items -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Action Items</span><span style="font-size:.7rem;color:var(--muted)" id="actionCount"></span></div>
+        <div class="card-body">
+          <div class="action-list" id="actionList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SAMPLES = {
+  support:{
+    meta:{duration:'8:42',type:'Support Call'},
+    transcript:[
+      {sp:'Agent',sc:'agent',t:"Good afternoon, thank you for calling TechCorp Support. My name is David, how can I help you today?"},
+      {sp:'Customer',sc:'cust',t:"Hi David, I'm calling because my ProDash Enterprise account has been down since this morning. I'm Sarah Mitchell from Acme Corporation and this is affecting our entire team."},
+      {sp:'Agent',sc:'agent',t:"I'm sorry to hear that, Sarah. I can see your account here. Can I confirm the account ID ending in 7842?"},
+      {sp:'Customer',sc:'cust',t:"Yes that's correct. We've been down for about 3 hours now and we have a critical deadline with our client GlobalTech by 5 PM today."},
+      {sp:'Agent',sc:'agent',t:"I completely understand the urgency. I'm escalating this to our P1 infrastructure team immediately. I'm also seeing a known issue with our Azure East US data center that started at 9:14 AM."},
+      {sp:'Customer',sc:'cust',t:"So it's not just us? How long until it's fixed? We're losing about $15,000 an hour in productivity."},
+      {sp:'Agent',sc:'agent',t:"Our engineering team is actively working on it. The estimated resolution time is 2 PM EST today. I'll personally send you a status update every 30 minutes."},
+      {sp:'Customer',sc:'cust',t:"Okay. What about our SLA? We're on the Enterprise plan and this definitely qualifies for a service credit."},
+      {sp:'Agent',sc:'agent',t:"Absolutely, Sarah. I'm documenting this as a P1 SLA breach. You'll receive a 10% service credit automatically on your next invoice — I'll make sure that's processed today."},
+      {sp:'Customer',sc:'cust',t:"Thank you David. I'd also like a formal incident report sent to our IT director, James Okafor, at jokafor@acme.com."},
+      {sp:'Agent',sc:'agent',t:"Of course. I'll send the incident report to James within the hour and copy you as well. Is there anything else I can help you with right now?"},
+      {sp:'Customer',sc:'cust',t:"No, that covers it. Please make sure those updates come through — this is critical for us."},
+      {sp:'Agent',sc:'agent',t:"Absolutely, Sarah. You have my word. I'll follow up at 1:30 PM with a status update. Thank you for your patience."},
+    ],
+    analysis:{
+      summary:`<strong>Support call from Sarah Mitchell</strong> at <strong>Acme Corporation</strong> regarding a <strong>P1 outage</strong> affecting their ProDash Enterprise account (ID ending 7842). Issue identified as an Azure East US data center outage beginning at 9:14 AM with estimated resolution by 2 PM EST. Agent David escalated to infrastructure team, committed to 30-minute status updates, documented SLA breach for <strong>10% service credit</strong>, and promised formal incident report to IT director James Okafor. Customer reported $15,000/hour productivity impact with a 5 PM client deadline.`,
+      summaryMeta:'GPT-4 · Azure Text Analytics · Confidence 96%',
+      kpis:[{v:'P1',l:'Priority'},{v:'8:42',l:'Duration'},{v:'96%',l:'Confidence'},{v:'3hrs',l:'Downtime'}],
+      sentiment:{val:'Mixed',label:'Negative → Resolved',type:'neutral',pos:34,neu:41,neg:25},
+      entities:{
+        'People':['Sarah Mitchell','David','James Okafor'],
+        'Organizations':['Acme Corporation','TechCorp','GlobalTech'],
+        'Products':['ProDash Enterprise','Azure East US'],
+        'Dates & Times':['9:14 AM','2 PM EST','5 PM today','1:30 PM'],
+        'Financial':['$15,000/hour','10% service credit'],
+      },
+      topics:[
+        {name:'Service Outage / Downtime',pct:0.82},
+        {name:'SLA & Service Credits',pct:0.67},
+        {name:'Escalation Protocol',pct:0.58},
+        {name:'Customer Impact Assessment',pct:0.51},
+        {name:'Timeline & Resolution ETA',pct:0.44},
+      ],
+      actions:[
+        {text:'Send status updates to <strong>Sarah Mitchell</strong> every 30 minutes until resolution',owner:'Agent',ownc:''},
+        {text:'Process <strong>10% service credit</strong> on Acme Corporation\'s next invoice',owner:'Agent',ownc:''},
+        {text:'Send formal incident report to <strong>James Okafor</strong> at jokafor@acme.com within 1 hour',owner:'Agent',ownc:''},
+        {text:'Follow up with customer at <strong>1:30 PM EST</strong> with infrastructure team update',owner:'Agent',ownc:''},
+        {text:'Confirm <strong>P1 SLA breach</strong> documentation is filed in ticketing system',owner:'Customer',ownc:'c'},
+      ]
+    }
+  },
+  sales:{
+    meta:{duration:'12:18',type:'Sales Call'},
+    transcript:[
+      {sp:'Agent',sc:'agent',t:"Hi, this is Lisa from ArtiTech Solutions. Am I speaking with Michael Park from DataStream AG?"},
+      {sp:'Customer',sc:'cust',t:"Yes, this is Michael. I was expecting your call. I've looked at your AI automation proposal."},
+      {sp:'Agent',sc:'agent',t:"Great! I wanted to walk you through how our voice agent solution would fit into DataStream's customer service workflow. You mentioned you're handling about 2,000 inbound calls a month?"},
+      {sp:'Customer',sc:'cust',t:"That's right. Our team of 12 agents is overwhelmed. We've been looking at solutions for about 6 months now. We need something that integrates with Salesforce and handles German and English calls."},
+      {sp:'Agent',sc:'agent',t:"Perfect — our multilingual voice agent handles German and English natively. We've deployed similar solutions for companies in Frankfurt and Berlin. And our Salesforce connector is pre-built."},
+      {sp:'Customer',sc:'cust',t:"What about the pricing? We have a budget of around €80,000 for this project."},
+      {sp:'Agent',sc:'agent',t:"Your budget works well for our Enterprise package, which includes implementation, training, 12-month support, and the Salesforce integration. Let me send you a formal proposal by tomorrow."},
+      {sp:'Customer',sc:'cust',t:"That sounds reasonable. One concern — our CTO, Dr. Fatima Al-Rashid, wants a technical deep-dive before we commit. Can we schedule that?"},
+      {sp:'Agent',sc:'agent',t:"Absolutely. How does next Tuesday the 17th at 2 PM work? I'll have our lead AI architect on the call."},
+      {sp:'Customer',sc:'cust',t:"That works. If the technical review goes well, we'd want to start implementation by August 1st."},
+      {sp:'Agent',sc:'agent',t:"That's very achievable. Our typical implementation timeline is 4 to 6 weeks, so we'd have you live well before Q4. I'll confirm the Tuesday meeting and send the proposal by EOD tomorrow."},
+    ],
+    analysis:{
+      summary:`<strong>Outbound sales call</strong> with <strong>Michael Park</strong> from <strong>DataStream AG</strong> (Germany) regarding an AI voice agent solution for their inbound customer service operation handling <strong>2,000 calls/month</strong>. Customer has a team of 12 agents, a budget of <strong>€80,000</strong>, and requires multilingual German/English support and Salesforce integration. CTO <strong>Dr. Fatima Al-Rashid</strong> requires a technical deep-dive scheduled for <strong>Tuesday the 17th at 2 PM</strong>. Target implementation date: <strong>August 1st</strong>.`,
+      summaryMeta:'GPT-4 · Azure Text Analytics · Confidence 98%',
+      kpis:[{v:'Hot',l:'Lead Status'},{v:'€80K',l:'Budget'},{v:'2,000',l:'Calls/Month'},{v:'Aug 1',l:'Target Date'}],
+      sentiment:{val:'Positive',label:'High Purchase Intent',type:'positive',pos:72,neu:21,neg:7},
+      entities:{
+        'People':['Michael Park','Lisa','Dr. Fatima Al-Rashid'],
+        'Organizations':['DataStream AG','ArtiTech Solutions','Salesforce'],
+        'Products':['Voice Agent Enterprise','Salesforce Connector'],
+        'Dates & Times':['Tuesday the 17th','2 PM','August 1st','EOD tomorrow'],
+        'Financial':['€80,000 budget'],
+      },
+      topics:[
+        {name:'Product Capabilities & Features',pct:0.78},
+        {name:'Pricing & Budget Alignment',pct:0.71},
+        {name:'Technical Requirements',pct:0.64},
+        {name:'Implementation Timeline',pct:0.59},
+        {name:'Decision Maker Involvement',pct:0.52},
+      ],
+      actions:[
+        {text:'Send formal proposal to <strong>Michael Park</strong> by end of day tomorrow (€80K Enterprise package)',owner:'Agent',ownc:''},
+        {text:'Schedule technical deep-dive with <strong>Dr. Fatima Al-Rashid</strong> — Tuesday the 17th, 2 PM',owner:'Agent',ownc:''},
+        {text:'Confirm AI architect availability for technical review session',owner:'Agent',ownc:''},
+        {text:'Prepare multilingual demo environment (German + English) for Tuesday call',owner:'Agent',ownc:''},
+        {text:'Internal review of Salesforce integration compatibility with DataStream configuration',owner:'Customer',ownc:'c'},
+      ]
+    }
+  },
+  complaint:{
+    meta:{duration:'15:33',type:'Escalated Complaint'},
+    transcript:[
+      {sp:'Agent',sc:'agent',t:"Thank you for calling customer relations. This is Emma speaking. I understand you'd like to speak with a manager?"},
+      {sp:'Customer',sc:'cust',t:"Yes, I've already spoken to two people and nobody has resolved my issue. I'm Tom Redfern from CoreLogic Co. I've been charged incorrectly for 3 consecutive months."},
+      {sp:'Agent',sc:'agent',t:"I sincerely apologize for the frustration, Mr. Redfern. I'm pulling up your account right now. Can you tell me approximately what amounts you were incorrectly billed?"},
+      {sp:'Customer',sc:'cust',t:"We should be on the Business plan at $4,800 a year. But we've been billed $7,200 for the last 3 months — that's $2,400 over what we should owe each month."},
+      {sp:'Agent',sc:'agent',t:"I can see the billing discrepancy here — it appears your account was incorrectly migrated to the Premium tier during our system update on March 15th. This is our error, and I want to make it right."},
+      {sp:'Customer',sc:'cust',t:"I want a full refund of the overcharge — that's $7,200 — and I want confirmation today. We've been asking for this since April and it's now June."},
+      {sp:'Agent',sc:'agent',t:"You're absolutely right to expect this resolved today. I'm approving the $7,200 refund right now. It will appear in your account within 5 to 7 business days."},
+      {sp:'Customer',sc:'cust',t:"I also want written confirmation sent to our CFO, Priya Sharma, at psharma@corelogic.net. And I expect some form of compensation for the 3 months of disruption this caused."},
+      {sp:'Agent',sc:'agent',t:"I completely understand. I'm adding a 3-month service credit — a value of $1,200 — on top of the full refund. I'll send written confirmation to Priya Sharma within the hour."},
+      {sp:'Customer',sc:'cust',t:"Fine. And I want to know what guarantee I have this won't happen again?"},
+      {sp:'Agent',sc:'agent',t:"I'm flagging your account for manual billing review every month for the next 12 months. I'm also filing an internal incident report so our billing team can prevent this from happening to other customers."},
+    ],
+    analysis:{
+      summary:`<strong>Escalated billing complaint</strong> from <strong>Tom Redfern</strong> at <strong>CoreLogic Co</strong>. Account was incorrectly migrated to Premium tier during system update on <strong>March 15th</strong>, resulting in <strong>$7,200 in overcharges</strong> over 3 months (billing at $7,200/month instead of correct $4,800/year Business plan rate). Agent Emma resolved the issue with a <strong>$7,200 full refund</strong> plus <strong>$1,200 service credit</strong>. Confirmation to be sent to CFO <strong>Priya Sharma</strong> within the hour. Account flagged for 12-month manual billing review.`,
+      summaryMeta:'GPT-4 · Azure Text Analytics · Confidence 97%',
+      kpis:[{v:'P1',l:'Escalation'},{v:'$8.4K',l:'Resolution'},{v:'3 Months',l:'Overcharge Period'},{v:'Resolved',l:'Outcome'}],
+      sentiment:{val:'Negative',label:'Resolved with Escalation',type:'negative',pos:18,neu:22,neg:60},
+      entities:{
+        'People':['Tom Redfern','Emma','Priya Sharma'],
+        'Organizations':['CoreLogic Co'],
+        'Dates & Times':['March 15th','April','June','5-7 business days'],
+        'Financial':['$7,200 refund','$4,800/year','$1,200 service credit','$7,200 total overcharge'],
+        'Products':['Business Plan','Premium Tier'],
+      },
+      topics:[
+        {name:'Billing Error & Overcharge',pct:0.91},
+        {name:'Refund & Compensation',pct:0.84},
+        {name:'Account Migration Issue',pct:0.63},
+        {name:'Escalation & Urgency',pct:0.71},
+        {name:'Service Level & Trust',pct:0.47},
+      ],
+      actions:[
+        {text:'Process <strong>$7,200 full refund</strong> to CoreLogic Co — confirm 5-7 business day timeline',owner:'Agent',ownc:''},
+        {text:'Apply <strong>$1,200 service credit</strong> (3 months compensation) to account',owner:'Agent',ownc:''},
+        {text:'Send written confirmation to <strong>Priya Sharma</strong> at psharma@corelogic.net within 1 hour',owner:'Agent',ownc:''},
+        {text:'Flag account for <strong>monthly manual billing review</strong> for next 12 months',owner:'Agent',ownc:''},
+        {text:'File internal incident report on Premium tier migration billing bug — billing team review',owner:'Customer',ownc:'c'},
+      ]
+    }
+  }
+};
+
+let currentSample = 'support';
+
+function loadSample(key, el){
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  currentSample = key;
+  const s = SAMPLES[key];
+  document.getElementById('callDuration').textContent = 'Duration: '+s.meta.duration;
+  document.getElementById('callType').textContent = s.meta.type;
+  const body = document.getElementById('transcriptBody');
+  body.innerHTML = s.transcript.map(l=>
+    `<div class="t-line"><span class="t-speaker ${l.sc}">${l.sp}:</span><span class="t-text">${l.t}</span></div>`
+  ).join('');
+  document.getElementById('resultsSection').classList.remove('show');
+}
+
+loadSample('support', document.querySelector('.sbtn[data-sample="support"]'));
+
+function analyzeCall(){
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  const overlay = document.getElementById('loadingOverlay');
+  overlay.classList.add('show');
+  const steps = ['step1','step2','step3','step4','step5'];
+  let si = 0;
+  const iv = setInterval(()=>{
+    if(si < steps.length){ document.getElementById(steps[si]).classList.add('active'); si++; }
+    else {
+      steps.forEach(s=>{ document.getElementById(s).classList.remove('active'); document.getElementById(s).classList.add('done'); });
+    }
+  }, 600);
+
+  setTimeout(()=>{
+    clearInterval(iv);
+    overlay.classList.remove('show');
+    steps.forEach(s=>document.getElementById(s).classList.remove('active','done'));
+    btn.disabled = false;
+    renderResults(SAMPLES[currentSample].analysis);
+    document.getElementById('resultsSection').classList.add('show');
+    document.getElementById('resultsSection').scrollIntoView({behavior:'smooth',block:'start'});
+  }, 3500);
+}
+
+function renderResults(a){
+  // Summary
+  document.getElementById('summaryText').innerHTML = a.summary;
+  document.getElementById('summaryMeta').textContent = a.summaryMeta;
+  document.getElementById('kpiRow').innerHTML = a.kpis.map(k=>`<div class="kpi"><span class="kpi-val">${k.v}</span><span class="kpi-label">${k.l}</span></div>`).join('');
+
+  // Sentiment
+  const st = a.sentiment;
+  const sv = document.getElementById('sentVal');
+  const sl = document.getElementById('sentLabel');
+  sv.textContent = st.val;
+  sv.className = 'sent-val sent-'+st.type;
+  sl.textContent = st.label;
+  sl.className = 'sent-label sent-'+st.type;
+  setTimeout(()=>{
+    document.getElementById('posBar').style.width = st.pos+'%';
+    document.getElementById('neuBar').style.width = st.neu+'%';
+    document.getElementById('negBar').style.width = st.neg+'%';
+  },200);
+  document.getElementById('posVal').textContent = st.pos+'%';
+  document.getElementById('neuVal').textContent = st.neu+'%';
+  document.getElementById('negVal').textContent = st.neg+'%';
+
+  // Entities
+  const entHtml = Object.entries(a.entities).map(([type,items])=>`
+    <div>
+      <div class="entity-group-label">${type}</div>
+      <div class="entity-chips">${items.map(e=>`<span class="entity-chip ent-${typeClass(type)}">${e}</span>`).join('')}</div>
+    </div>`).join('');
+  document.getElementById('entityGroups').innerHTML = entHtml;
+
+  // Topics
+  document.getElementById('topicList').innerHTML = a.topics.map(t=>`
+    <div class="topic-item">
+      <span class="topic-name">${t.name}</span>
+      <div class="topic-bar-wrap"><div class="topic-bar" style="--w:${t.pct}"></div></div>
+      <span class="topic-pct">${Math.round(t.pct*100)}%</span>
+    </div>`).join('');
+  setTimeout(()=>{
+    document.querySelectorAll('.topic-bar').forEach((b,i)=>{
+      setTimeout(()=>{ b.style.transform = 'scaleX('+b.style.getPropertyValue('--w')+')'; }, i*80);
+    });
+  }, 200);
+
+  // Actions
+  document.getElementById('actionCount').textContent = a.actions.length+' items identified';
+  document.getElementById('actionList').innerHTML = a.actions.map((ac,i)=>`
+    <div class="action-item">
+      <div class="action-check" onclick="this.style.background=this.style.background?'':'var(--blue)';this.style.borderColor=this.style.borderColor==='transparent'?'var(--border)':'transparent'"></div>
+      <div class="action-text">${ac.text}</div>
+      <span class="action-owner ${ac.ownc}">${ac.owner}</span>
+    </div>`).join('');
+}
+
+function typeClass(t){
+  if(t.includes('People')) return 'person';
+  if(t.includes('Org')) return 'org';
+  if(t.includes('Product')) return 'product';
+  if(t.includes('Date')) return 'date';
+  if(t.includes('Financial')) return 'money';
+  return 'location';
+}
+</script>
+</body>
+</html>

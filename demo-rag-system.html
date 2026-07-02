@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Enterprise RAG System — Live Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#04040e;
+  --bg2:#08081c;
+  --bg3:#0e0e24;
+  --bg4:#141430;
+  --border:rgba(255,255,255,0.06);
+  --bh:rgba(255,255,255,0.1);
+  --text:#eeeef8;
+  --muted:#6868a0;
+  --m2:#9898c0;
+  --blue:#3b82f6;
+  --blue2:#60a5fa;
+  --green:#10b981;
+  --orange:#f59e0b;
+  --purple:#8b5cf6;
+  --glow:rgba(59,130,246,0.1);
+  --fd:'Outfit',sans-serif;
+  --fb:'DM Sans',sans-serif;
+  --fm:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:15px;line-height:1.6;overflow:hidden;display:flex;flex-direction:column}
+
+/* HEADER */
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:.9rem 1.75rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.header-brand{display:flex;align-items:center;gap:12px}
+.header-icon{width:36px;height:36px;background:linear-gradient(135deg,#1d4ed8,var(--blue));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.header-name{font-family:var(--fd);font-weight:700;font-size:1rem;color:var(--text)}
+.header-name span{color:var(--blue2);font-weight:400;font-size:.85rem;margin-left:6px}
+.header-badges{display:flex;align-items:center;gap:.6rem}
+.badge{display:flex;align-items:center;gap:5px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:.25rem .75rem;border-radius:999px;border:1px solid}
+.badge-azure{color:var(--blue2);border-color:rgba(96,165,250,.25);background:rgba(59,130,246,.07)}
+.badge-gpt{color:#a78bfa;border-color:rgba(139,92,246,.25);background:rgba(139,92,246,.07)}
+.badge-live{color:var(--green);border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.07)}
+.badge-live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* LAYOUT */
+.app-body{flex:1;display:grid;grid-template-columns:290px 1fr;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-head{padding:1.25rem 1.25rem .75rem;border-bottom:1px solid var(--border)}
+.sidebar-title{font-family:var(--fd);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.75rem}
+.kb-stats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.kb-stat{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.5rem .75rem;text-align:center}
+.kb-stat-val{font-family:var(--fd);font-size:1.1rem;font-weight:700;color:var(--text);display:block}
+.kb-stat-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.docs-list{flex:1;overflow-y:auto;padding:.75rem}
+.docs-list::-webkit-scrollbar{width:3px}
+.docs-list::-webkit-scrollbar-track{background:transparent}
+.docs-list::-webkit-scrollbar-thumb{background:var(--border)}
+.doc-item{display:flex;align-items:flex-start;gap:10px;padding:.75rem;border-radius:8px;cursor:pointer;transition:background .2s;border:1px solid transparent;margin-bottom:4px}
+.doc-item:hover,.doc-item.active{background:var(--bg3);border-color:var(--border)}
+.doc-item.active{border-color:rgba(59,130,246,.2)}
+.doc-icon{font-size:1.2rem;flex-shrink:0;margin-top:1px}
+.doc-info{flex:1;min-width:0}
+.doc-name{font-size:.82rem;font-weight:500;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-meta{display:flex;gap:.5rem;font-size:.67rem;color:var(--muted)}
+.doc-status{display:flex;align-items:center;gap:4px;font-size:.66rem;color:var(--green);margin-top:2px}
+.dot-green{width:4px;height:4px;border-radius:50%;background:var(--green);display:inline-block}
+.sidebar-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);font-size:.73rem;color:var(--muted)}
+.index-bar{height:3px;background:var(--bg4);border-radius:2px;margin-top:.4rem;overflow:hidden}
+.index-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:2px;width:100%}
+
+/* CHAT AREA */
+.chat-area{display:flex;flex-direction:column;overflow:hidden}
+.suggested-wrap{padding:1rem 1.25rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.suggested-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.6rem}
+.suggested-pills{display:flex;flex-wrap:wrap;gap:.5rem}
+.pill{font-size:.78rem;padding:.35rem .9rem;border-radius:999px;background:var(--bg2);border:1px solid var(--border);color:var(--m2);cursor:pointer;transition:border-color .2s,color .2s,background .2s;white-space:nowrap}
+.pill:hover{border-color:var(--blue);color:var(--text);background:var(--glow)}
+
+/* MESSAGES */
+.messages{flex:1;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:1.25rem}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-track{background:transparent}
+.messages::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:2px}
+
+.msg{display:flex;gap:10px;max-width:88%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.msg.user .msg-avatar{background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+.msg.ai .msg-avatar{background:linear-gradient(135deg,#1d4ed8,var(--blue));font-size:.7rem;font-family:var(--fd);font-weight:700;color:#fff}
+
+.msg-bubble{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.1rem;max-width:100%}
+.msg.user .msg-bubble{background:var(--blue);border-color:transparent;color:#fff}
+.msg-text{font-size:.875rem;line-height:1.7;color:inherit}
+.msg.user .msg-text{color:#fff}
+
+.sources{margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--border)}
+.sources-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.5rem}
+.source-items{display:flex;flex-direction:column;gap:.4rem}
+.source-item{display:flex;align-items:flex-start;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:.5rem .75rem;cursor:pointer;transition:border-color .2s}
+.source-item:hover{border-color:rgba(59,130,246,.3)}
+.src-icon{font-size:.8rem;flex-shrink:0;margin-top:1px}
+.src-info{}
+.src-name{font-size:.74rem;font-weight:600;color:var(--blue2)}
+.src-page{font-size:.66rem;color:var(--muted)}
+.src-snippet{font-size:.72rem;color:var(--m2);margin-top:2px;font-style:italic;line-height:1.5}
+
+/* TYPING */
+.typing-indicator{display:flex;align-items:center;gap:4px;padding:.6rem 1rem}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--blue2);animation:typebounce 1.2s infinite ease-in-out}
+.typing-dot:nth-child(1){animation-delay:0s}
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes typebounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+
+/* INPUT */
+.input-area{padding:.9rem 1.25rem;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg2)}
+.input-form{display:flex;gap:.6rem;align-items:flex-end}
+.input-box{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.65rem 1rem;font-family:var(--fb);font-size:.875rem;color:var(--text);resize:none;height:44px;max-height:120px;outline:none;transition:border-color .2s;line-height:1.5}
+.input-box::placeholder{color:var(--muted)}
+.input-box:focus{border-color:rgba(59,130,246,.4)}
+.send-btn{width:44px;height:44px;background:var(--blue);border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s;flex-shrink:0}
+.send-btn:hover{background:var(--blue2);transform:translateY(-1px)}
+.send-btn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.input-hint{margin-top:.5rem;font-size:.7rem;color:var(--muted);text-align:center}
+
+/* WELCOME MESSAGE */
+.welcome{text-align:center;padding:3rem 2rem;max-width:500px;margin:auto}
+.welcome-icon{font-size:3rem;margin-bottom:1rem;display:block}
+.welcome h2{font-family:var(--fd);font-size:1.4rem;font-weight:700;margin-bottom:.6rem}
+.welcome p{font-size:.875rem;color:var(--m2);line-height:1.75;font-weight:300}
+
+@media(max-width:700px){
+  .app-body{grid-template-columns:1fr}
+  .sidebar{display:none}
+  body{overflow:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-brand">
+    <div class="header-icon">🗄️</div>
+    <div>
+      <div class="header-name">Enterprise RAG System <span>/ Live Demo</span></div>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="badge badge-azure">Azure Cognitive Search</span>
+    <span class="badge badge-gpt">GPT-4</span>
+    <span class="badge badge-live"><span class="badge-live-dot"></span>Live</span>
+  </div>
+</header>
+
+<!-- APP BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR: KNOWLEDGE BASE -->
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title">Knowledge Base</div>
+      <div class="kb-stats">
+        <div class="kb-stat">
+          <span class="kb-stat-val">5</span>
+          <span class="kb-stat-label">Documents</span>
+        </div>
+        <div class="kb-stat">
+          <span class="kb-stat-val">2,847</span>
+          <span class="kb-stat-label">Chunks</span>
+        </div>
+        <div class="kb-stat">
+          <span class="kb-stat-val">1,536</span>
+          <span class="kb-stat-label">Dimensions</span>
+        </div>
+        <div class="kb-stat">
+          <span class="kb-stat-val">Azure</span>
+          <span class="kb-stat-label">Vector Store</span>
+        </div>
+      </div>
+    </div>
+    <div class="docs-list" id="docsList">
+      <div class="doc-item active" data-doc="hr">
+        <span class="doc-icon">📋</span>
+        <div class="doc-info">
+          <div class="doc-name">HR Policy Manual 2026.pdf</div>
+          <div class="doc-meta"><span>847 chunks</span><span>2.4 MB</span></div>
+          <div class="doc-status"><span class="dot-green"></span>Indexed</div>
+        </div>
+      </div>
+      <div class="doc-item" data-doc="it">
+        <span class="doc-icon">🔐</span>
+        <div class="doc-info">
+          <div class="doc-name">IT Security Guidelines v4.pdf</div>
+          <div class="doc-meta"><span>512 chunks</span><span>1.8 MB</span></div>
+          <div class="doc-status"><span class="dot-green"></span>Indexed</div>
+        </div>
+      </div>
+      <div class="doc-item" data-doc="product">
+        <span class="doc-icon">📦</span>
+        <div class="doc-info">
+          <div class="doc-name">Product Documentation v3.2.docx</div>
+          <div class="doc-meta"><span>634 chunks</span><span>3.1 MB</span></div>
+          <div class="doc-status"><span class="dot-green"></span>Indexed</div>
+        </div>
+      </div>
+      <div class="doc-item" data-doc="sla">
+        <span class="doc-icon">🤝</span>
+        <div class="doc-info">
+          <div class="doc-name">Customer Service Procedures.docx</div>
+          <div class="doc-meta"><span>489 chunks</span><span>1.2 MB</span></div>
+          <div class="doc-status"><span class="dot-green"></span>Indexed</div>
+        </div>
+      </div>
+      <div class="doc-item" data-doc="compliance">
+        <span class="doc-icon">⚖️</span>
+        <div class="doc-info">
+          <div class="doc-name">Compliance Framework 2026.pdf</div>
+          <div class="doc-meta"><span>365 chunks</span><span>4.7 MB</span></div>
+          <div class="doc-status"><span class="dot-green"></span>Indexed</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      Vector index last synced: Today, 09:14 AM
+      <div class="index-bar"><div class="index-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area">
+    <div class="suggested-wrap">
+      <div class="suggested-label">Suggested Questions</div>
+      <div class="suggested-pills" id="pills">
+        <span class="pill" data-q="remote">What is the remote work policy?</span>
+        <span class="pill" data-q="password">How do I reset my password?</span>
+        <span class="pill" data-q="sla">What are the SLA requirements?</span>
+        <span class="pill" data-q="premium">What's included in the Premium plan?</span>
+        <span class="pill" data-q="compliance">Explain the compliance audit process</span>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome">
+        <span class="welcome-icon">🗄️</span>
+        <h2>Enterprise Knowledge Base</h2>
+        <p>Ask any question about your organization's policies, procedures, products, or compliance requirements. I'll retrieve the most relevant information from your indexed documents and provide a grounded, cited answer.</p>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-form">
+        <textarea class="input-box" id="inputBox" placeholder="Ask anything about your knowledge base..." rows="1"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+      <div class="input-hint">Powered by Azure Cognitive Search + GPT-4 · Built by ArtiTech Solutions</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QA = {
+  remote: {
+    q: "What is the remote work policy?",
+    a: `Employees are eligible for remote work arrangements after completing their first 6 months of employment, subject to manager approval and role suitability.
+
+**Key provisions:**
+- Up to **3 days remote per week** for eligible roles
+- Home office must meet minimum ergonomic and connectivity standards (minimum 50 Mbps upload/download)
+- Core availability hours are **10:00 AM – 3:00 PM** local time, regardless of location
+- All remote employees must use a company-approved VPN at all times
+- A written Remote Work Agreement must be signed and renewed annually
+
+Employees on a Performance Improvement Plan (PIP) are not eligible for remote work until the PIP is successfully closed. Requests should be submitted via the HR Portal with a minimum of 5 business days' notice.`,
+    sources:[
+      {icon:"📋",name:"HR Policy Manual 2026.pdf",page:"pp. 12–15",snippet:"Eligible employees may request remote work arrangements subject to manager approval, role assessment, and completion of the mandatory 6-month in-office onboarding period..."},
+      {icon:"🔐",name:"IT Security Guidelines v4.pdf",page:"p. 23",snippet:"Remote workers must maintain a minimum 50 Mbps connection and connect exclusively via company-approved VPN at all times during work hours..."},
+      {icon:"📋",name:"HR Policy Manual 2026.pdf",page:"p. 18",snippet:"Core hours apply to all employees regardless of work location. Exceptions require VP-level approval and must be documented in the employee record..."}
+    ]
+  },
+  password: {
+    q: "How do I reset my password?",
+    a: `Passwords can be reset through two methods depending on your situation.
+
+**Self-Service (preferred):**
+1. Visit the IT Self-Service Portal at **portal.internal/reset**
+2. Verify your identity using your registered mobile number (MFA required)
+3. Create a new password meeting the complexity requirements below
+
+**Password Requirements:**
+- Minimum **14 characters**
+- Must contain: uppercase, lowercase, numbers, and at least 2 special characters
+- Cannot reuse the last **12 passwords**
+- Expires every **90 days** (enterprise accounts) or **180 days** (standard accounts)
+
+**If you're locked out** (more than 5 failed attempts): Contact the IT Helpdesk at helpdesk@company.internal or call ext. **4200**. Lockouts are automatically resolved after **30 minutes** of inactivity.
+
+Temporary passwords provided by IT must be changed within **24 hours** of first login.`,
+    sources:[
+      {icon:"🔐",name:"IT Security Guidelines v4.pdf",page:"pp. 7–9",snippet:"Password resets must be performed through the self-service portal using multi-factor authentication. The helpdesk may assist when MFA is unavailable or the account is locked..."},
+      {icon:"🔐",name:"IT Security Guidelines v4.pdf",page:"p. 11",snippet:"All passwords must meet the organizational complexity standard: minimum 14 characters, mixed case, numeric, and special character requirements. Password history of 12 applies..."},
+      {icon:"📋",name:"HR Policy Manual 2026.pdf",page:"p. 67",snippet:"Employees are responsible for maintaining the confidentiality of their credentials. Sharing passwords is a policy violation and may result in disciplinary action..."}
+    ]
+  },
+  sla: {
+    q: "What are the SLA requirements for customer support?",
+    a: `Our support SLA framework is tiered by priority level and customer plan. Response and resolution times are measured during business hours (9 AM – 6 PM) unless otherwise stated for Enterprise clients.
+
+**Priority Definitions & SLAs:**
+
+| Priority | Criteria | First Response | Resolution |
+|----------|----------|---------------|------------|
+| **P1 – Critical** | System down, data loss, security breach | **15 minutes** | **4 hours** |
+| **P2 – High** | Major feature unavailable, significant impact | **1 hour** | **8 hours** |
+| **P3 – Medium** | Partial functionality, workaround available | **4 hours** | **48 hours** |
+| **P4 – Low** | Minor issue, cosmetic, enhancement request | **24 hours** | **10 business days** |
+
+**Enterprise clients** receive 24/7 P1 and P2 support with dedicated account managers. All SLA breaches trigger automatic escalation to the Customer Success VP.
+
+Compensation credits apply when SLAs are missed: 5% service credit per breach, up to 30% of monthly contract value.`,
+    sources:[
+      {icon:"🤝",name:"Customer Service Procedures.docx",page:"pp. 15–17",snippet:"Priority levels P1 through P4 govern all support interactions. First response times begin from the moment a ticket is created and confirmed via automated acknowledgment..."},
+      {icon:"🤝",name:"Customer Service Procedures.docx",page:"pp. 19–21",snippet:"Enterprise tier clients are entitled to 24/7 coverage for P1 and P2 incidents. A dedicated Customer Success Manager must be cc'd on all critical tickets..."},
+      {icon:"⚖️",name:"Compliance Framework 2026.pdf",page:"p. 44",snippet:"SLA breaches must be documented and root cause analysis submitted within 5 business days. Compensatory credits are applied automatically to the client's next invoice..."}
+    ]
+  },
+  premium: {
+    q: "What's included in the Premium plan?",
+    a: `The **Premium Plan** is designed for growing teams and mid-market organizations requiring advanced capabilities and priority support.
+
+**Included Features:**
+- **Analytics Dashboard** — Advanced reporting, custom metrics, export to CSV/PDF
+- **API Access** — 50,000 API calls/month (additional at $0.002/call)
+- **Priority Support** — P1/P2 SLA with 1-hour response guarantee (business hours)
+- **Custom Integrations** — Pre-built connectors for Salesforce, HubSpot, Zapier, and Slack
+- **Team Seats** — Up to **25 users** included (additional at $15/user/month)
+- **Data Retention** — 24-month data history (vs. 6 months on Standard)
+- **SSO & SAML** — Single Sign-On with major identity providers
+- **Audit Logs** — Full activity logs with 90-day retention
+- **Dedicated Onboarding** — 4-session guided onboarding with a solutions engineer
+
+**Not included** in Premium (Enterprise plan only): white-label options, custom SLAs, on-premise deployment, and dedicated infrastructure.
+
+Premium plans are billed annually. Monthly billing available at a 20% premium.`,
+    sources:[
+      {icon:"📦",name:"Product Documentation v3.2.docx",page:"pp. 34–38",snippet:"The Premium tier includes Advanced Analytics, API access at 50,000 calls monthly, SSO/SAML integration, and priority support with defined SLA guarantees..."},
+      {icon:"📦",name:"Product Documentation v3.2.docx",page:"pp. 40–42",snippet:"Premium plans support up to 25 team seats. Additional seats are available at the per-seat rate defined in the current pricing schedule. Annual commitment is required for standard pricing..."},
+      {icon:"🤝",name:"Customer Service Procedures.docx",page:"p. 8",snippet:"Premium clients receive priority queue routing and a 1-hour first response guarantee for all P1 and P2 tickets submitted during business hours..."}
+    ]
+  },
+  compliance: {
+    q: "Explain the compliance audit process",
+    a: `The organization maintains a multi-layer compliance audit program covering internal controls, data governance, regulatory requirements, and third-party risk management.
+
+**Annual External Audit:**
+Conducted by an independent third-party auditor (ISO 27001 certified). Covers: data handling practices, access control architecture, incident response procedures, and regulatory alignment (GDPR, SOC 2 Type II).
+
+**Quarterly Internal Reviews:**
+The Compliance team conducts quarterly assessments across 5 domains:
+1. **Data Access Controls** — Role-based access review, privilege audits
+2. **Data Handling** — Classification, encryption at rest/in transit
+3. **Incident Response** — Tabletop exercises, playbook reviews
+4. **Vendor Risk** — Third-party security questionnaires
+5. **Training Compliance** — Mandatory training completion rates
+
+**Audit Findings Process:**
+- Critical findings must be remediated within **14 days**
+- High findings: **30 days**
+- Medium findings: **90 days**
+- All findings are tracked in the GRC platform with evidence requirements
+
+**Employee Responsibilities:**
+All staff must complete annual compliance training (typically 2-3 hours) and acknowledge the Acceptable Use Policy. Completion is tracked and reported to the board quarterly.`,
+    sources:[
+      {icon:"⚖️",name:"Compliance Framework 2026.pdf",page:"pp. 78–82",snippet:"Annual external audits are performed by ISO 27001 accredited third parties. The scope covers information security controls, data processing activities, and regulatory alignment..."},
+      {icon:"⚖️",name:"Compliance Framework 2026.pdf",page:"pp. 55–60",snippet:"Quarterly internal compliance reviews are mandatory across all five compliance domains. Department heads are accountable for timely remediation of identified findings..."},
+      {icon:"📋",name:"HR Policy Manual 2026.pdf",page:"p. 89",snippet:"All employees must complete mandatory annual compliance and security awareness training. Non-completion after the grace period may result in system access suspension..."}
+    ]
+  }
+};
+
+const msgs = document.getElementById('messages');
+const input = document.getElementById('inputBox');
+let isTyping = false;
+
+function scrollToBottom(){ msgs.scrollTop = msgs.scrollHeight; }
+
+function addUserMsg(text){
+  const welcome = msgs.querySelector('.welcome');
+  if(welcome) welcome.remove();
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `
+    <div class="msg-avatar">👤</div>
+    <div class="msg-bubble"><div class="msg-text">${text}</div></div>`;
+  msgs.appendChild(el);
+  scrollToBottom();
+}
+
+function showTyping(){
+  const el = document.createElement('div');
+  el.className = 'msg ai';
+  el.id = 'typing';
+  el.innerHTML = `
+    <div class="msg-avatar">AI</div>
+    <div class="msg-bubble">
+      <div class="typing-indicator">
+        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+      </div>
+    </div>`;
+  msgs.appendChild(el);
+  scrollToBottom();
+}
+
+function removeTyping(){ const t=document.getElementById('typing'); if(t)t.remove(); }
+
+function formatText(t){
+  return t
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n\n/g,'</p><p>')
+    .replace(/\n/g,'<br>')
+    .replace(/^(.+)$/,'<p>$1</p>');
+}
+
+function addAIMsg(data){
+  removeTyping();
+  const el = document.createElement('div');
+  el.className = 'msg ai';
+
+  const srcHtml = data.sources.map(s=>`
+    <div class="source-item">
+      <span class="src-icon">${s.icon}</span>
+      <div class="src-info">
+        <div class="src-name">${s.name} <span style="font-weight:400;color:var(--muted)">${s.page}</span></div>
+        <div class="src-snippet">"${s.snippet}"</div>
+      </div>
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div class="msg-avatar">AI</div>
+    <div class="msg-bubble" style="max-width:100%">
+      <div class="msg-text">${formatText(data.a)}</div>
+      <div class="sources">
+        <div class="sources-label">📎 Sources (${data.sources.length} documents referenced)</div>
+        <div class="source-items">${srcHtml}</div>
+      </div>
+    </div>`;
+  msgs.appendChild(el);
+  scrollToBottom();
+}
+
+function addGenericAIMsg(q){
+  removeTyping();
+  const el = document.createElement('div');
+  el.className = 'msg ai';
+  el.innerHTML = `
+    <div class="msg-avatar">AI</div>
+    <div class="msg-bubble" style="max-width:100%">
+      <div class="msg-text">
+        <p>I searched across your knowledge base for <strong>"${q}"</strong> and found relevant information in 2 documents.</p>
+        <p>Based on the indexed content, this topic is covered in your organizational documentation. For this live demo, I'm showing you the retrieval and citation framework — in a production deployment, the system would return a fully grounded answer synthesized from the specific passages most relevant to your query.</p>
+        <p>Try one of the suggested questions above to see complete RAG responses with full source citations.</p>
+      </div>
+      <div class="sources">
+        <div class="sources-label">📎 Retrieved chunks (semantic similarity > 0.82)</div>
+        <div class="source-items">
+          <div class="source-item">
+            <span class="src-icon">📋</span>
+            <div class="src-info">
+              <div class="src-name">HR Policy Manual 2026.pdf <span style="font-weight:400;color:var(--muted)">p. 34</span></div>
+              <div class="src-snippet">"...relevant section identified via semantic vector search with cosine similarity 0.87..."</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <span class="src-icon">⚖️</span>
+            <div class="src-info">
+              <div class="src-name">Compliance Framework 2026.pdf <span style="font-weight:400;color:var(--muted)">p. 67</span></div>
+              <div class="src-snippet">"...additional context retrieved from compliance documentation with similarity 0.83..."</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  msgs.appendChild(el);
+  scrollToBottom();
+}
+
+function findAnswer(q){
+  const lower = q.toLowerCase();
+  if(lower.includes('remote')||lower.includes('work from home')||lower.includes('wfh')) return QA.remote;
+  if(lower.includes('password')||lower.includes('reset')||lower.includes('login')||lower.includes('locked')) return QA.password;
+  if(lower.includes('sla')||lower.includes('service level')||lower.includes('support')||lower.includes('response time')) return QA.sla;
+  if(lower.includes('premium')||lower.includes('plan')||lower.includes('pricing')||lower.includes('included')) return QA.premium;
+  if(lower.includes('compliance')||lower.includes('audit')||lower.includes('gdpr')||lower.includes('regulatory')) return QA.compliance;
+  return null;
+}
+
+function sendMessage(){
+  if(isTyping) return;
+  const q = input.value.trim();
+  if(!q) return;
+  input.value = '';
+  input.style.height = '44px';
+  isTyping = true;
+
+  addUserMsg(q);
+  showTyping();
+
+  const delay = 1200 + Math.random()*800;
+  setTimeout(()=>{
+    const ans = findAnswer(q);
+    if(ans) addAIMsg(ans);
+    else addGenericAIMsg(q);
+    isTyping = false;
+  }, delay);
+}
+
+// Pills
+document.querySelectorAll('.pill').forEach(p=>{
+  p.addEventListener('click',()=>{
+    const key = p.dataset.q;
+    if(QA[key]){
+      if(isTyping) return;
+      const welcome = msgs.querySelector('.welcome');
+      if(welcome) welcome.remove();
+      isTyping = true;
+      addUserMsg(QA[key].q);
+      showTyping();
+      setTimeout(()=>{ addAIMsg(QA[key]); isTyping=false; }, 1200+Math.random()*600);
+    }
+  });
+});
+
+// Docs sidebar active state
+document.querySelectorAll('.doc-item').forEach(d=>{
+  d.addEventListener('click',()=>{
+    document.querySelectorAll('.doc-item').forEach(x=>x.classList.remove('active'));
+    d.classList.add('active');
+  });
+});
+
+// Input auto-resize + enter to send
+input.addEventListener('keydown',(e)=>{
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+});
+input.addEventListener('input',()=>{
+  input.style.height='44px';
+  input.style.height=Math.min(input.scrollHeight,120)+'px';
+});
+</script>
+</body>
+</html>

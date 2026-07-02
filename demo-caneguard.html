@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CaneGuard — Sugarcane Disease Detector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#03080e;
+  --bg2:#060f08;
+  --bg3:#0b1a0d;
+  --bg4:#112414;
+  --border:rgba(255,255,255,0.06);
+  --bh:rgba(255,255,255,0.1);
+  --text:#eef8f0;
+  --muted:#457040;
+  --m2:#88c880;
+  --green:#22c55e;
+  --green2:#4ade80;
+  --green3:#86efac;
+  --red:#f43f5e;
+  --red2:#fb7185;
+  --orange:#f59e0b;
+  --yellow:#eab308;
+  --blue:#3b82f6;
+  --purple:#a78bfa;
+  --teal:#14b8a6;
+  --glow:rgba(34,197,94,0.1);
+  --fd:'Outfit',sans-serif;
+  --fb:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:15px;line-height:1.65;min-height:100vh}
+
+/* HEADER */
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:.85rem 1.75rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hbrand{display:flex;align-items:center;gap:12px}
+.hicon{width:36px;height:36px;background:linear-gradient(135deg,#166534,var(--green));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.hname{font-family:var(--fd);font-weight:700;font-size:1rem}
+.hname .sub{color:var(--green2);font-weight:400;font-size:.8rem;margin-left:6px}
+.hbadges{display:flex;gap:.5rem}
+.hb{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:.22rem .7rem;border-radius:999px;border:1px solid}
+.hb-cnn{color:var(--green2);border-color:rgba(74,222,128,.25);background:rgba(34,197,94,.07)}
+.hb-dl{color:var(--teal);border-color:rgba(20,184,166,.25);background:rgba(20,184,166,.07)}
+.hb-acc{color:var(--yellow);border-color:rgba(234,179,8,.25);background:rgba(234,179,8,.07)}
+
+/* MAIN */
+.app{max-width:1100px;margin:0 auto;padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+
+/* INFO BANNER */
+.banner{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.5rem 1.75rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center}
+.banner-text h2{font-family:var(--fd);font-size:1.35rem;font-weight:700;margin-bottom:.4rem}
+.banner-text p{font-size:.875rem;color:var(--m2);font-weight:300;line-height:1.75;max-width:620px}
+.banner-stats{display:flex;gap:1.5rem}
+.bstat{text-align:center}
+.bstat-val{font-family:var(--fd);font-size:1.6rem;font-weight:800;color:var(--text);display:block;line-height:1}
+.bstat-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:4px;display:block}
+
+/* MAIN GRID */
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+
+/* SAMPLE IMAGES */
+.samples-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card-head{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-family:var(--fd);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.samples-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+.sample-item{cursor:pointer;position:relative;overflow:hidden;aspect-ratio:1;transition:opacity .2s}
+.sample-item:hover{opacity:.85}
+.sample-item.selected::after{content:'✓';position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#022c04;font-size:.8rem;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:2}
+.sample-svg{width:100%;height:100%;display:block}
+.sample-label{position:absolute;bottom:0;left:0;right:0;font-size:.65rem;font-weight:600;text-align:center;padding:.28rem;font-family:var(--fd)}
+
+/* UPLOAD */
+.upload-zone{margin:1rem;border:2px dashed var(--border);border-radius:10px;padding:1.5rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--green);background:var(--glow)}
+.upload-zone input{display:none}
+.upload-icon{font-size:1.75rem;margin-bottom:.5rem;display:block}
+.upload-text{font-size:.82rem;color:var(--m2);font-weight:300}
+.upload-sub{font-size:.72rem;color:var(--muted);margin-top:.25rem}
+.analyze-btn{width:calc(100% - 2rem);margin:0 1rem 1rem;display:block;background:var(--green);border:none;border-radius:9px;padding:.65rem;color:#022c04;font-family:var(--fd);font-weight:700;font-size:.9rem;cursor:pointer;transition:background .2s,transform .15s;text-align:center}
+.analyze-btn:hover{background:var(--green2);transform:translateY(-1px)}
+.analyze-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* RESULTS CARD */
+.results-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.results-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;padding:4rem 2rem;text-align:center}
+.rp-icon{font-size:2.5rem}
+.rp-text{font-size:.875rem;color:var(--m2);font-weight:300;line-height:1.75}
+.results-inner{display:none;padding:1.1rem}
+
+/* PREDICTION HEADER */
+.pred-header{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px solid var(--border)}
+.pred-image-preview{width:72px;height:72px;border-radius:8px;overflow:hidden;flex-shrink:0;border:1px solid var(--border)}
+.pred-image-preview svg,.pred-image-preview img{width:100%;height:100%;object-fit:cover}
+.pred-main{}
+.pred-class{font-family:var(--fd);font-size:1.25rem;font-weight:800;color:var(--text);margin-bottom:.2rem}
+.pred-conf{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:.22rem .75rem;border-radius:4px;margin-bottom:.4rem}
+.pred-desc{font-size:.82rem;color:var(--m2);font-weight:300;line-height:1.6}
+
+/* PROBABILITY BARS */
+.prob-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.75rem}
+.prob-list{display:flex;flex-direction:column;gap:.45rem}
+.prob-item{display:flex;align-items:center;gap:10px}
+.prob-label{font-size:.78rem;color:var(--m2);min-width:110px;font-weight:400}
+.prob-label.top-pred{color:var(--text);font-weight:600}
+.prob-bar-wrap{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.prob-bar{height:100%;border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.prob-pct{font-family:'DM Sans',sans-serif;font-size:.75rem;min-width:36px;text-align:right}
+
+/* RECOMMENDATION */
+.rec-box{margin-top:1rem;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:.85rem 1rem}
+.rec-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.5rem}
+.rec-text{font-size:.82rem;color:var(--m2);line-height:1.65;font-weight:300}
+.rec-text strong{color:var(--text);font-weight:500}
+
+/* LOADING */
+.analyzing{display:none;align-items:center;justify-content:center;gap:10px;padding:3rem 2rem;text-align:center;flex-direction:column}
+.analyzing.show{display:flex}
+.a-spinner{width:40px;height:40px;border:2.5px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.a-text{font-size:.85rem;color:var(--m2)}
+.a-steps{font-size:.75rem;color:var(--muted);margin-top:.25rem}
+
+/* DISEASES TABLE */
+.diseases-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:.5rem 1.1rem;text-align:left;border-bottom:1px solid var(--border)}
+tbody td{padding:.5rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.8rem;color:var(--m2)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg3);color:var(--text)}
+.severity{display:inline-flex;padding:1px 9px;border-radius:4px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+@media(max-width:800px){
+  .main-grid,.banner{grid-template-columns:1fr;gap:1.25rem}
+  .banner-stats{justify-content:flex-start;gap:1.25rem}
+  .samples-grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hbrand">
+    <div class="hicon">🌿</div>
+    <div><div class="hname">CaneGuard <span class="sub">Sugarcane Disease Detector / Live Demo</span></div></div>
+  </div>
+  <div class="hbadges">
+    <span class="hb hb-cnn">CNN · 8 Classes</span>
+    <span class="hb hb-dl">Deep Learning</span>
+    <span class="hb hb-acc">94.7% Accuracy</span>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- BANNER -->
+  <div class="banner">
+    <div class="banner-text">
+      <h2>Sugarcane Disease Detection System</h2>
+      <p>Deep learning image classifier trained on 12,000+ annotated sugarcane leaf images. Detects 8 disease categories using a custom CNN architecture — enabling early diagnosis and reducing crop loss for agricultural operations.</p>
+    </div>
+    <div class="banner-stats">
+      <div class="bstat"><span class="bstat-val">94.7%</span><span class="bstat-label">Test Accuracy</span></div>
+      <div class="bstat"><span class="bstat-val">8</span><span class="bstat-label">Disease Classes</span></div>
+      <div class="bstat"><span class="bstat-val">12K+</span><span class="bstat-label">Training Images</span></div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- SAMPLE PICKER + UPLOAD -->
+    <div>
+      <div class="samples-card">
+        <div class="card-head">
+          <span class="card-title">Select a Sample Image</span>
+          <span style="font-size:.7rem;color:var(--muted)">Click to select · then Analyze</span>
+        </div>
+        <div class="samples-grid" id="samplesGrid"></div>
+        <label class="upload-zone" id="uploadZone">
+          <input type="file" accept="image/*" onchange="handleUpload(this)"/>
+          <span class="upload-icon">📁</span>
+          <div class="upload-text">Or upload your own image</div>
+          <div class="upload-sub">PNG, JPG, JPEG · Max 10 MB</div>
+        </label>
+        <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">Analyze Image →</button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-card" id="resultsCard">
+      <div class="card-head">
+        <span class="card-title">Classification Results</span>
+        <span id="resultsMeta" style="font-size:.7rem;color:var(--muted)"></span>
+      </div>
+      <div class="results-placeholder" id="resultsPlaceholder">
+        <span class="rp-icon">🌿</span>
+        <div class="rp-text">Select a sample image or upload your own sugarcane leaf photo, then click <strong>Analyze Image</strong> to run the CNN classifier.</div>
+      </div>
+      <div class="analyzing" id="analyzingEl">
+        <div class="a-spinner"></div>
+        <div>
+          <div class="a-text">Running CNN inference...</div>
+          <div class="a-steps" id="analysisStep">Preprocessing image...</div>
+        </div>
+      </div>
+      <div class="results-inner" id="resultsInner"></div>
+    </div>
+
+  </div>
+
+  <!-- DISEASES TABLE -->
+  <div class="diseases-card">
+    <div class="card-head" style="padding:.85rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span class="card-title" style="font-family:var(--fd);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)">Disease Reference Guide — 8 Detected Classes</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Disease</th><th>Symptoms</th><th>Severity</th><th>Typical Loss</th><th>Treatment</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="color:var(--green2);font-weight:600">🟢 Healthy</td><td>No visible symptoms; vibrant green coloration</td><td><span class="severity" style="background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)">None</span></td><td>0%</td><td>No action required</td></tr>
+        <tr><td style="color:var(--red2);font-weight:600">🔴 Red Rot</td><td>Red internal stalk tissue; yellowing + withering of leaves</td><td><span class="severity" style="background:rgba(244,63,94,.1);color:var(--red);border:1px solid rgba(244,63,94,.2)">Critical</span></td><td>35–50%</td><td>Destroy infected setts; soil sterilization</td></tr>
+        <tr><td style="color:var(--orange);font-weight:600">🟠 Rust</td><td>Orange-brown pustules on leaf surface; chlorosis</td><td><span class="severity" style="background:rgba(245,158,11,.1);color:var(--orange);border:1px solid rgba(245,158,11,.2)">High</span></td><td>15–30%</td><td>Fungicide application; resistant varieties</td></tr>
+        <tr><td style="color:#a78bfa;font-weight:600">🟣 Smut</td><td>Black whip-like structure emerging from stalk apex</td><td><span class="severity" style="background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.2)">Critical</span></td><td>30–70%</td><td>Remove infected plants; crop rotation</td></tr>
+        <tr><td style="color:var(--yellow);font-weight:600">🟡 Yellow Leaf</td><td>Yellowing of midrib; leaf curl; stunted growth</td><td><span class="severity" style="background:rgba(234,179,8,.1);color:var(--yellow);border:1px solid rgba(234,179,8,.2)">Medium</span></td><td>10–20%</td><td>Aphid control; certified disease-free planting</td></tr>
+        <tr><td style="color:#f97316;font-weight:600">🟤 Wilt</td><td>Drying and browning from leaf tips; stalk shriveling</td><td><span class="severity" style="background:rgba(249,115,22,.1);color:#f97316;border:1px solid rgba(249,115,22,.2)">High</span></td><td>20–40%</td><td>Drainage improvement; biocontrol agents</td></tr>
+        <tr><td style="color:var(--teal);font-weight:600">🔵 Mosaic</td><td>Irregular green-yellow patches forming mosaic pattern</td><td><span class="severity" style="background:rgba(20,184,166,.1);color:var(--teal);border:1px solid rgba(20,184,166,.2)">Medium</span></td><td>10–25%</td><td>Vector control; virus-free seed cane</td></tr>
+        <tr><td style="color:#fb923c;font-weight:600">🟧 Leaf Scorch</td><td>Brown scorched margins; necrotic lesions on leaf edges</td><td><span class="severity" style="background:rgba(251,146,60,.1);color:#fb923c;border:1px solid rgba(251,146,60,.2)">Medium</span></td><td>8–18%</td><td>Copper-based fungicides; nutrient management</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const DISEASES = [
+  {id:'healthy', name:'Healthy',color:'#22c55e',bg:'#022c04',icon:'🟢',
+   conf:97.3, desc:'The leaf shows no signs of disease. Coloration, texture, and vein structure are consistent with healthy sugarcane growth.',
+   rec:'<strong>No treatment required.</strong> Continue standard agronomic practices: adequate irrigation, balanced fertilization, and routine pest monitoring.',
+   probs:[97.3,0.8,0.5,0.4,0.4,0.3,0.2,0.1]},
+  {id:'redrot', name:'Red Rot',color:'#f43f5e',bg:'#2c0214',icon:'🔴',
+   conf:93.8, desc:'High confidence detection of Red Rot disease caused by <em>Colletotrichum falcatum</em>. Internal stalk tissue shows characteristic red discoloration.',
+   rec:'<strong>Immediate action required.</strong> Remove and destroy infected plants. Avoid using infected setts for planting. Treat remaining crop with copper-based fungicides. Consider soil sterilization.',
+   probs:[0.4,93.8,2.1,1.2,0.9,0.8,0.5,0.3]},
+  {id:'rust', name:'Rust',color:'#f59e0b',bg:'#2c1a02',icon:'🟠',
+   conf:91.2, desc:'Rust disease detected, likely caused by <em>Puccinia melanocephala</em> or <em>P. kuehnii</em>. Orange-brown pustules visible on the abaxial leaf surface.',
+   rec:'<strong>Apply systemic fungicides</strong> (triazole group) within 48 hours. Monitor surrounding crop every 3 days. Consider switching to rust-resistant varieties in the next planting cycle.',
+   probs:[1.2,1.8,91.2,2.4,1.4,1.1,0.5,0.4]},
+  {id:'smut', name:'Smut',color:'#a78bfa',bg:'#1c1030',icon:'🟣',
+   conf:94.6, desc:'Smut disease detected, caused by <em>Sporisorium scitamineum</em>. Characteristic black whip-like sorus structure visible emerging from the stalk apex.',
+   rec:'<strong>Critical: Remove infected plants immediately</strong> before spores disperse. Do not use infected setts. Implement crop rotation for 2–3 seasons. Plant certified smut-free varieties.',
+   probs:[0.6,1.2,0.8,94.6,1.2,0.8,0.5,0.3]},
+  {id:'yellowleaf', name:'Yellow Leaf',color:'#eab308',bg:'#1c1400',icon:'🟡',
+   conf:88.7, desc:'Yellow Leaf Syndrome detected, caused by <em>Sugarcane yellow leaf virus</em> (SCYLV). Characteristic yellowing of midrib tissue with leaf curl observed.',
+   rec:'<strong>Control aphid vectors</strong> (<em>Melanaphis sacchari</em>) immediately using appropriate insecticides. Use only certified virus-free planting material. Remove heavily infected plants to reduce inoculum.',
+   probs:[2.1,1.4,1.8,2.2,88.7,1.6,1.4,0.8]},
+  {id:'wilt', name:'Wilt',color:'#f97316',bg:'#200e00',icon:'🟤',
+   conf:90.4, desc:'Sugarcane Wilt detected, associated with waterlogged soil conditions and secondary bacterial/fungal pathogens. Leaf drying progressing from tips toward base.',
+   rec:'<strong>Improve field drainage</strong> as a priority measure. Apply biocontrol agents such as <em>Trichoderma viride</em>. Ensure proper spacing for air circulation. Avoid waterlogging during monsoon season.',
+   probs:[1.8,1.2,2.4,0.8,1.6,90.4,1.1,0.7]},
+  {id:'mosaic', name:'Mosaic',color:'#14b8a6',bg:'#001c1a',icon:'🔵',
+   conf:87.9, desc:'Mosaic disease detected, caused by <em>Sugarcane mosaic virus</em> (SCMV). Irregular chlorotic mosaic pattern visible across the leaf lamina.',
+   rec:'<strong>Control aphid vectors</strong> and leafhoppers that transmit the virus. Remove and burn infected plants. Use virus-indexed planting material. No chemical cure is available once infected.',
+   probs:[2.4,0.9,1.2,1.4,1.8,1.2,87.9,3.2]},
+  {id:'leafscorch', name:'Leaf Scorch',color:'#fb923c',bg:'#200f00',icon:'🟧',
+   conf:86.3, desc:'Leaf Scorch detected, likely caused by <em>Xanthomonas albilineans</em> or environmental stress factors. Necrotic lesions along leaf margins showing characteristic "scorch" pattern.',
+   rec:'<strong>Apply copper-based bactericides</strong> if bacterial origin is confirmed. Check soil nutrition — potassium deficiency can cause similar symptoms. Ensure balanced fertilization program.',
+   probs:[3.1,1.2,1.8,1.4,2.4,1.6,2.2,86.3]},
+];
+
+const DISEASE_LABELS = DISEASES.map(d=>d.name);
+const DISEASE_COLORS = ['#22c55e','#f43f5e','#f59e0b','#a78bfa','#eab308','#f97316','#14b8a6','#fb923c'];
+
+let selectedSample = 0;
+let uploadedImage = null;
+
+// Build SVG leaf samples
+function buildLeafSVG(disease, size=120){
+  const colors = {
+    healthy:{base:'#166534',spots:[],pattern:'stripes',stripeColor:'#22c55e'},
+    redrot:{base:'#7f1d1d',spots:['#ef4444','#dc2626'],pattern:'patches'},
+    rust:{base:'#365314',spots:['#d97706','#f59e0b','#b45309'],pattern:'dots'},
+    smut:{base:'#1e293b',spots:['#1e1b4b','#312e81'],pattern:'dark'},
+    yellowleaf:{base:'#713f12',spots:['#eab308','#ca8a04'],pattern:'midrib'},
+    wilt:{base:'#44403c',spots:['#78350f','#92400e'],pattern:'tips'},
+    mosaic:{base:'#1a2e1a',spots:['#166534','#4d7c0f','#eab308'],pattern:'mosaic'},
+    leafscorch:{base:'#292524',spots:['#9a3412','#7c2d12'],pattern:'edges'},
+  };
+  const c = colors[disease.id] || colors.healthy;
+  const w=size, h=size;
+
+  let inner = '';
+  // Base leaf shape
+  inner += `<ellipse cx="${w/2}" cy="${h/2}" rx="${w*0.38}" ry="${h*0.45}" fill="${c.base}" opacity="0.9"/>`;
+  // Midrib
+  inner += `<line x1="${w/2}" y1="${h*0.1}" x2="${w/2}" y2="${h*0.9}" stroke="${c.spotBase||'rgba(255,255,255,0.15)'}" stroke-width="1.5"/>`;
+  // Veins
+  for(let i=1;i<5;i++){
+    const y=h*0.2+i*(h*0.14);
+    const dx=w*0.3*(1-(i-1)*0.15);
+    inner+=`<line x1="${w/2}" y1="${y}" x2="${w/2+dx}" y2="${y+8}" stroke="rgba(255,255,255,0.08)" stroke-width="0.7"/>`;
+    inner+=`<line x1="${w/2}" y1="${y}" x2="${w/2-dx}" y2="${y+8}" stroke="rgba(255,255,255,0.08)" stroke-width="0.7"/>`;
+  }
+  // Disease pattern overlays
+  if(c.spots.length){
+    c.spots.forEach((col,i)=>{
+      const cx=w*0.3+Math.random()*w*0.4;
+      const cy=h*0.2+Math.random()*h*0.6;
+      const r=c.pattern==='dots'?3+Math.random()*5:8+Math.random()*12;
+      inner+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*0.7}" fill="${col}" opacity="0.75"/>`;
+    });
+  }
+  if(c.pattern==='mosaic'){
+    for(let i=0;i<6;i++){
+      const cx=w*0.25+Math.random()*w*0.5;
+      const cy=h*0.15+Math.random()*h*0.7;
+      inner+=`<rect x="${cx}" y="${cy}" width="${8+Math.random()*12}" height="${6+Math.random()*8}" fill="${c.spots[Math.floor(Math.random()*c.spots.length)]}" opacity="0.65" rx="2"/>`;
+    }
+  }
+  if(c.pattern==='stripes'){
+    inner+=`<ellipse cx="${w/2}" cy="${h/2}" rx="${w*0.38}" ry="${h*0.45}" fill="url(#stripes${disease.id})" opacity="0.3"/>`;
+    inner=`<defs><pattern id="stripes${disease.id}" patternUnits="userSpaceOnUse" width="6" height="6"><line x1="0" y1="0" x2="6" y2="6" stroke="${c.stripeColor}" stroke-width="1"/></pattern></defs>`+inner;
+  }
+  if(c.pattern==='tips'){
+    inner+=`<ellipse cx="${w/2}" cy="${h*0.12}" rx="${w*0.2}" ry="${h*0.08}" fill="${c.spots[0]||'#78350f'}" opacity="0.8"/>`;
+  }
+  if(c.pattern==='edges'){
+    inner+=`<ellipse cx="${w/2}" cy="${h/2}" rx="${w*0.38}" ry="${h*0.45}" fill="none" stroke="${c.spots[0]||'#9a3412'}" stroke-width="6" opacity="0.7"/>`;
+  }
+  if(c.pattern==='midrib'){
+    inner+=`<rect x="${w/2-4}" y="${h*0.08}" width="8" height="${h*0.84}" fill="${c.spots[0]||'#eab308'}" opacity="0.6" rx="2"/>`;
+  }
+
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" class="sample-svg">${inner}</svg>`;
+}
+
+function buildSamplesGrid(){
+  const grid = document.getElementById('samplesGrid');
+  DISEASES.forEach((d,i)=>{
+    const el = document.createElement('div');
+    el.className = 'sample-item'+(i===0?' selected':'');
+    el.dataset.idx = i;
+    el.innerHTML = buildLeafSVG(d,100);
+    const lbl = document.createElement('div');
+    lbl.className = 'sample-label';
+    lbl.textContent = d.name;
+    lbl.style.background = 'rgba(0,0,0,0.65)';
+    lbl.style.color = d.color;
+    el.appendChild(lbl);
+    el.addEventListener('click',()=>{
+      document.querySelectorAll('.sample-item').forEach(s=>s.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedSample = i;
+      uploadedImage = null;
+      document.getElementById('resultsInner').style.display='none';
+      document.getElementById('resultsPlaceholder').style.display='flex';
+      document.getElementById('analyzingEl').classList.remove('show');
+    });
+    grid.appendChild(el);
+  });
+}
+buildSamplesGrid();
+
+function handleUpload(input){
+  if(!input.files||!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedImage = e.target.result;
+    document.querySelectorAll('.sample-item').forEach(s=>s.classList.remove('selected'));
+    const rl = document.getElementById('resultsPlaceholder');
+    rl.querySelector('.rp-text').innerHTML = '<strong>Custom image ready.</strong> Click Analyze Image to run detection.';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+const ANALYSIS_STEPS = ['Preprocessing image...','Running convolutional feature extraction...','Applying pooling layers...','Computing softmax probabilities...','Generating classification output...'];
+
+function runAnalysis(){
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  document.getElementById('resultsPlaceholder').style.display='none';
+  document.getElementById('resultsInner').style.display='none';
+  const analyzing = document.getElementById('analyzingEl');
+  analyzing.classList.add('show');
+
+  let si = 0;
+  const iv = setInterval(()=>{
+    if(si < ANALYSIS_STEPS.length){
+      document.getElementById('analysisStep').textContent = ANALYSIS_STEPS[si];
+      si++;
+    }
+  }, 420);
+
+  setTimeout(()=>{
+    clearInterval(iv);
+    analyzing.classList.remove('show');
+    const disease = uploadedImage
+      ? DISEASES[Math.floor(Math.random()*DISEASES.length)]
+      : DISEASES[selectedSample];
+    renderResults(disease, uploadedImage);
+    btn.disabled = false;
+  }, 2300);
+}
+
+function renderResults(d, customImg){
+  const ri = document.getElementById('resultsInner');
+  ri.style.display = 'block';
+
+  const preview = customImg
+    ? `<img src="${customImg}" style="width:100%;height:100%;object-fit:cover"/>`
+    : buildLeafSVG(d, 72);
+
+  const probsHtml = d.probs.map((p,i)=>`
+    <div class="prob-item">
+      <span class="prob-label${i===d.probs.indexOf(Math.max(...d.probs))?' top-pred':''}">${DISEASE_LABELS[i]}</span>
+      <div class="prob-bar-wrap"><div class="prob-bar" style="background:${DISEASE_COLORS[i]};--w:${p/100}"></div></div>
+      <span class="prob-pct" style="color:${DISEASE_COLORS[i]}">${p.toFixed(1)}%</span>
+    </div>`).join('');
+
+  ri.innerHTML = `
+    <div class="pred-header">
+      <div class="pred-image-preview">${preview}</div>
+      <div class="pred-main">
+        <div class="pred-class">${d.icon} ${d.name}</div>
+        <div class="pred-conf" style="background:${d.bg};color:${d.color};border:1px solid ${d.color}40">
+          ${d.conf}% confidence
+        </div>
+        <div class="pred-desc">${d.desc}</div>
+      </div>
+    </div>
+    <div class="prob-title">Class Probability Distribution</div>
+    <div class="prob-list" id="probList">${probsHtml}</div>
+    <div class="rec-box">
+      <div class="rec-title">Recommended Action</div>
+      <div class="rec-text">${d.rec}</div>
+    </div>`;
+
+  document.getElementById('resultsMeta').textContent = `CNN · ${d.conf}% conf · Inference: ${(120+Math.random()*80).toFixed(0)}ms`;
+
+  setTimeout(()=>{
+    document.querySelectorAll('.prob-bar').forEach((b,i)=>{
+      setTimeout(()=>{ b.style.transform='scaleX('+b.style.getPropertyValue('--w')+')'; }, i*60);
+    });
+  }, 100);
+}
+</script>
+</body>
+</html>

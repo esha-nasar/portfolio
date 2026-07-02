@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Voice Agent — Real Estate Showing Scheduler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#03030c;--bg2:#07071a;--bg3:#0c0c22;--bg4:#101030;
+  --border:rgba(255,255,255,0.06);--bh:rgba(255,255,255,0.1);
+  --text:#eeeef8;--muted:#6060a0;--m2:#9898c0;
+  --indigo:#6366f1;--i2:#818cf8;
+  --green:#10b981;--green2:#34d399;
+  --red:#ef4444;--orange:#f97316;--yellow:#eab308;
+  --fd:'Outfit',sans-serif;--fb:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:15px;line-height:1.65;min-height:100%}
+
+/* HEADER */
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:.85rem 1.75rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hbrand{display:flex;align-items:center;gap:12px}
+.hicon{width:36px;height:36px;background:linear-gradient(135deg,#4f46e5,var(--indigo));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.hname{font-family:var(--fd);font-weight:700;font-size:1rem;color:var(--text)}
+.hname span{color:var(--i2);font-weight:400;font-size:.85rem;margin-left:6px}
+.hbadges{display:flex;gap:.5rem;flex-wrap:wrap}
+.hb{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:.22rem .7rem;border-radius:999px;border:1px solid}
+.hb-vapi{color:var(--i2);border-color:rgba(99,102,241,.25);background:rgba(99,102,241,.07)}
+.hb-ai{color:var(--yellow);border-color:rgba(234,179,8,.25);background:rgba(234,179,8,.07)}
+.hb-live{color:var(--green);border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.07);display:flex;align-items:center;gap:5px}
+.hb-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* LAYOUT */
+.app{max-width:1100px;margin:0 auto;padding:1.5rem;display:grid;grid-template-columns:340px 1fr;gap:1.25rem;align-items:start}
+
+/* LEFT PANEL */
+.left-panel{display:flex;flex-direction:column;gap:1.25rem}
+
+/* AGENT CARD */
+.agent-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.agent-head{padding:1.4rem 1.4rem 1rem;text-align:center;border-bottom:1px solid var(--border)}
+.agent-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,var(--indigo));display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto .9rem;position:relative}
+.agent-status-ring{position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--green);opacity:0;transition:opacity .3s}
+.agent-status-ring.active{opacity:1;animation:ring-pulse 1.5s ease-in-out infinite}
+@keyframes ring-pulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
+.agent-name{font-family:var(--fd);font-weight:700;font-size:1.1rem;margin-bottom:.2rem}
+.agent-role{font-size:.8rem;color:var(--m2)}
+.agent-meta{display:flex;justify-content:center;gap:.5rem;margin-top:.75rem;flex-wrap:wrap}
+.agent-tag{font-size:.67rem;font-weight:600;padding:2px 9px;border-radius:4px}
+.tag-vapi{background:rgba(99,102,241,.1);color:var(--i2);border:1px solid rgba(99,102,241,.2)}
+.tag-claude{background:rgba(234,179,8,.08);color:var(--yellow);border:1px solid rgba(234,179,8,.2)}
+.tag-cartesia{background:rgba(16,185,129,.08);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+
+.agent-body{padding:1.1rem 1.4rem}
+.section-label{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.65rem}
+.cap-list{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.1rem}
+.cap-item{display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:var(--m2)}
+.cap-icon{font-size:.85rem;width:20px;text-align:center;flex-shrink:0}
+
+/* CALL BUTTON */
+.call-section{padding:0 1.4rem 1.4rem}
+.call-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:.75rem;
+  background:var(--indigo);color:#fff;border:none;border-radius:12px;
+  padding:.95rem;font-family:var(--fd);font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .2s;letter-spacing:.01em;
+}
+.call-btn:hover:not(:disabled){background:var(--i2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.3)}
+.call-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.call-btn.ending{background:#dc2626}
+.call-btn.ending:hover:not(:disabled){background:#b91c1c}
+.call-icon{font-size:1rem}
+
+/* WAVEFORM */
+.waveform{display:flex;align-items:center;justify-content:center;gap:3px;height:28px;margin-top:.75rem;opacity:0;transition:opacity .3s}
+.waveform.visible{opacity:1}
+.wbar{width:3px;background:var(--indigo);border-radius:3px;animation:wv 1s ease-in-out infinite}
+.wbar:nth-child(1){height:6px;animation-delay:0s}
+.wbar:nth-child(2){height:14px;animation-delay:.08s}
+.wbar:nth-child(3){height:22px;animation-delay:.16s}
+.wbar:nth-child(4){height:18px;animation-delay:.24s}
+.wbar:nth-child(5){height:26px;animation-delay:.32s}
+.wbar:nth-child(6){height:18px;animation-delay:.40s}
+.wbar:nth-child(7){height:22px;animation-delay:.48s}
+.wbar:nth-child(8){height:14px;animation-delay:.56s}
+.wbar:nth-child(9){height:6px;animation-delay:.64s}
+@keyframes wv{0%,100%{transform:scaleY(.35);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+
+.call-status{text-align:center;font-size:.76rem;color:var(--muted);margin-top:.5rem;min-height:1rem}
+.call-status.green{color:var(--green)}
+.call-status.red{color:var(--red)}
+
+/* PROPERTIES CARD */
+.props-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.props-head{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.props-title{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.props-count{font-size:.67rem;color:var(--green);font-weight:600}
+.prop-list{padding:.75rem}
+.prop-item{display:flex;flex-direction:column;gap:.2rem;padding:.7rem .75rem;border-radius:8px;cursor:pointer;transition:background .2s;border:1px solid transparent}
+.prop-item:hover{background:var(--bg3);border-color:var(--border)}
+.prop-addr{font-size:.82rem;font-weight:600;color:var(--text);font-family:var(--fm)}
+.prop-meta{display:flex;gap:.75rem;align-items:center}
+.prop-price{font-size:.76rem;color:var(--green);font-weight:600}
+.prop-beds{font-size:.72rem;color:var(--muted)}
+.prop-window{font-size:.7rem;color:var(--indigo)}
+
+/* RIGHT PANEL */
+.right-panel{display:flex;flex-direction:column;gap:1.25rem}
+
+/* TRANSCRIPT */
+.transcript-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.tc-head{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.tc-title{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.tc-live{font-size:.67rem;color:var(--green);font-weight:600;display:none;align-items:center;gap:5px}
+.tc-live.visible{display:flex}
+.tc-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.transcript-body{height:320px;overflow-y:auto;padding:.85rem 1.2rem;display:flex;flex-direction:column;gap:.6rem}
+.transcript-body::-webkit-scrollbar{width:3px}
+.transcript-body::-webkit-scrollbar-thumb{background:var(--bg4)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:.75rem;color:var(--muted)}
+.empty-icon{font-size:2.5rem;opacity:.4}
+.empty-text{font-size:.85rem;text-align:center;line-height:1.6}
+
+.msg{display:flex;flex-direction:column;gap:.2rem;max-width:85%}
+.msg.agent{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 .4rem}
+.msg.user .msg-label{text-align:right;color:var(--indigo)}
+.msg-bubble{padding:.6rem .9rem;border-radius:12px;font-size:.85rem;line-height:1.55}
+.msg.agent .msg-bubble{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px 12px 12px 12px}
+.msg.user .msg-bubble{background:var(--indigo);color:#fff;border-radius:12px 4px 12px 12px}
+
+/* HOW TO USE */
+.howto-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.howto-head{padding:.85rem 1.2rem;border-bottom:1px solid var(--border)}
+.howto-title{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.howto-body{padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.6rem}
+.try-item{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem .75rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:border-color .2s}
+.try-item:hover{border-color:rgba(99,102,241,.3)}
+.try-num{font-family:var(--fm);font-size:.72rem;color:var(--indigo);font-weight:600;min-width:18px;margin-top:.1rem}
+.try-text{font-size:.82rem;color:var(--m2);line-height:1.5}
+.try-text strong{color:var(--text);font-weight:500}
+
+#vapi-support-btn{display:none!important;width:0!important;height:0!important;overflow:hidden!important}
+@media(max-width:800px){
+  .app{grid-template-columns:1fr}
+  .transcript-body{height:240px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hbrand">
+    <div class="hicon">🎙️</div>
+    <div>
+      <div class="hname">AI Voice Agent <span>/ Real Estate Showing Scheduler</span></div>
+    </div>
+  </div>
+  <div class="hbadges">
+    <span class="hb hb-vapi">Vapi</span>
+    <span class="hb hb-ai">Claude Sonnet</span>
+    <span class="hb hb-live"><span class="hb-dot"></span>Live</span>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+
+    <div class="agent-card">
+      <div class="agent-head">
+        <div class="agent-avatar">
+          🎧
+          <div class="agent-status-ring" id="statusRing"></div>
+        </div>
+        <div class="agent-name">Jordan</div>
+        <div class="agent-role">Scheduling Coordinator · Pinnacle Realty Group</div>
+        <div class="agent-meta">
+          <span class="agent-tag tag-vapi">Vapi</span>
+          <span class="agent-tag tag-claude">Claude Sonnet</span>
+          <span class="agent-tag tag-cartesia">Cartesia TTS</span>
+        </div>
+      </div>
+
+      <div class="agent-body">
+        <div class="section-label">Capabilities</div>
+        <div class="cap-list">
+          <div class="cap-item"><span class="cap-icon">🏠</span>Book property showings</div>
+          <div class="cap-item"><span class="cap-icon">📅</span>Reschedule appointments</div>
+          <div class="cap-item"><span class="cap-icon">❌</span>Cancel bookings</div>
+          <div class="cap-item"><span class="cap-icon">💬</span>Answer property questions</div>
+          <div class="cap-item"><span class="cap-icon">📋</span>Capture caller details</div>
+          <div class="cap-item"><span class="cap-icon">👤</span>Transfer to human agent</div>
+        </div>
+      </div>
+
+      <div class="call-section">
+        <button class="call-btn" id="callBtn" onclick="toggleCall()">
+          <span class="call-icon" id="callIcon">📞</span>
+          <span id="btnText">Start Call</span>
+        </button>
+        <div class="waveform" id="waveform">
+          <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+          <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+          <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+        </div>
+        <div class="call-status" id="callStatus">Allow microphone access when prompted</div>
+      </div>
+    </div>
+
+    <div class="props-card">
+      <div class="props-head">
+        <span class="props-title">Active Listings</span>
+        <span class="props-count">5 properties</span>
+      </div>
+      <div class="prop-list">
+        <div class="prop-item">
+          <div class="prop-addr">142 Maplewood Drive</div>
+          <div class="prop-meta">
+            <span class="prop-price">$485,000</span>
+            <span class="prop-beds">3 bed · 2 bath</span>
+          </div>
+          <div class="prop-window">Mon–Fri 10am–12pm, 2pm–5pm · Sat 10am–3pm</div>
+        </div>
+        <div class="prop-item">
+          <div class="prop-addr">87 Cedar Lane, Round Rock</div>
+          <div class="prop-meta">
+            <span class="prop-price">$620,000</span>
+            <span class="prop-beds">4 bed · 3 bath</span>
+          </div>
+          <div class="prop-window">Tue, Thu, Sat 11am–4pm</div>
+        </div>
+        <div class="prop-item">
+          <div class="prop-addr">205 Riverside Blvd #4B</div>
+          <div class="prop-meta">
+            <span class="prop-price">$310,000</span>
+            <span class="prop-beds">2 bed · 2 bath · Condo</span>
+          </div>
+          <div class="prop-window">Weekdays 9am–6pm · Pre-qual required</div>
+        </div>
+        <div class="prop-item">
+          <div class="prop-addr">1901 Sunridge Court</div>
+          <div class="prop-meta">
+            <span class="prop-price">$540,000</span>
+            <span class="prop-beds">5 bed · 3 bath</span>
+          </div>
+          <div class="prop-window">Mon, Wed, Fri 10am–5pm · Sat 9am–1pm</div>
+        </div>
+        <div class="prop-item">
+          <div class="prop-addr">34 Birchwood Place</div>
+          <div class="prop-meta">
+            <span class="prop-price">$395,000</span>
+            <span class="prop-beds">3 bed · 2 bath</span>
+          </div>
+          <div class="prop-window">Tue–Sat 10am–4pm</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <div class="transcript-card">
+      <div class="tc-head">
+        <span class="tc-title">Live Transcript</span>
+        <span class="tc-live" id="tcLive"><span class="tc-dot"></span>Recording</span>
+      </div>
+      <div class="transcript-body" id="transcriptBody">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">🎙️</div>
+          <div class="empty-text">Start the call to see the live conversation transcript appear here in real time.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="howto-card">
+      <div class="howto-head">
+        <div class="howto-title">Try saying one of these</div>
+      </div>
+      <div class="howto-body">
+        <div class="try-item">
+          <span class="try-num">01</span>
+          <span class="try-text"><strong>"Hi, I'd like to book a showing for the Maplewood Drive property this Saturday morning."</strong></span>
+        </div>
+        <div class="try-item">
+          <span class="try-num">02</span>
+          <span class="try-text"><strong>"What's the price on the Cedar Lane property and when can I see it?"</strong></span>
+        </div>
+        <div class="try-item">
+          <span class="try-num">03</span>
+          <span class="try-text"><strong>"I need to reschedule my showing — I can't make it on Friday anymore."</strong></span>
+        </div>
+        <div class="try-item">
+          <span class="try-num">04</span>
+          <span class="try-text"><strong>"Can I speak to Sarah directly?"</strong></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var vapiInstance = null;
+var callActive = false;
+
+(function(d,t){
+  var g=document.createElement(t),s=d.getElementsByTagName(t)[0];
+  g.src="https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
+  g.defer=true;g.async=true;
+  s.parentNode.insertBefore(g,s);
+  g.onload=function(){
+    vapiInstance=window.vapiSDK.run({
+      apiKey:"9a2515f5-8c13-46fb-8308-b0be6b15ea98",
+      assistant:"3fb4dcbf-df2f-4674-9eda-1408efb88a1c",
+      config:{position:"bottom-right",offset:"40px"}
+    });
+
+    vapiInstance.on('call-start',function(){
+      callActive=true;
+      setCallState('active');
+    });
+
+    vapiInstance.on('call-end',function(){
+      callActive=false;
+      setCallState('idle');
+      addMsg('system','Call ended. Start a new call to try again.');
+    });
+
+    vapiInstance.on('speech-start',function(){
+      document.getElementById('waveform').classList.add('visible');
+    });
+
+    vapiInstance.on('speech-end',function(){
+      document.getElementById('waveform').classList.remove('visible');
+    });
+
+    vapiInstance.on('message',function(msg){
+      if(msg.type==='transcript'){
+        if(msg.role==='assistant' && msg.transcriptType==='final'){
+          addMsg('agent', msg.transcript);
+        }
+        if(msg.role==='user' && msg.transcriptType==='final'){
+          addMsg('user', msg.transcript);
+        }
+      }
+    });
+
+    vapiInstance.on('error',function(e){
+      setStatus('Connection error — please refresh and try again','red');
+      setCallState('idle');
+    });
+  };
+})(document,'script');
+
+function setCallState(state){
+  var btn=document.getElementById('callBtn');
+  var icon=document.getElementById('callIcon');
+  var text=document.getElementById('btnText');
+  var wave=document.getElementById('waveform');
+  var ring=document.getElementById('statusRing');
+  var tcLive=document.getElementById('tcLive');
+
+  if(state==='active'){
+    btn.classList.add('ending');
+    icon.textContent='📵';
+    text.textContent='End Call';
+    ring.classList.add('active');
+    tcLive.classList.add('visible');
+    document.getElementById('emptyState') && document.getElementById('emptyState').remove();
+    setStatus('Connected — speak naturally','green');
+    btn.disabled=false;
+  } else if(state==='connecting'){
+    btn.disabled=true;
+    icon.textContent='⏳';
+    text.textContent='Connecting...';
+    setStatus('Connecting — allow microphone if prompted','');
+  } else {
+    btn.classList.remove('ending');
+    btn.disabled=false;
+    icon.textContent='📞';
+    text.textContent='Start Call';
+    wave.classList.remove('visible');
+    ring.classList.remove('active');
+    tcLive.classList.remove('visible');
+    setTimeout(function(){ setStatus('Allow microphone access when prompted',''); },3000);
+  }
+}
+
+function setStatus(text,cls){
+  var el=document.getElementById('callStatus');
+  el.textContent=text;
+  el.className='call-status'+(cls?' '+cls:'');
+}
+
+function addMsg(role,text){
+  if(!text||!text.trim()) return;
+  var body=document.getElementById('transcriptBody');
+  var div=document.createElement('div');
+  div.className='msg '+(role==='agent'?'agent':role==='user'?'user':'');
+  if(role==='system'){
+    div.style.cssText='align-self:center;font-size:.75rem;color:var(--muted);padding:.3rem 0';
+    div.textContent=text;
+  } else {
+    div.innerHTML='<div class="msg-label">'+(role==='agent'?'Jordan':'You')+'</div><div class="msg-bubble">'+escHtml(text)+'</div>';
+  }
+  body.appendChild(div);
+  body.scrollTop=body.scrollHeight;
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggleCall(){
+  if(!vapiInstance) return;
+  if(callActive){
+    vapiInstance.stop();
+    return;
+  }
+  setCallState('connecting');
+  navigator.mediaDevices.getUserMedia({audio:true})
+    .then(function(stream){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      vapiInstance.start("3fb4dcbf-df2f-4674-9eda-1408efb88a1c");
+    })
+    .catch(function(){
+      setStatus('Microphone blocked — click the lock icon in your address bar and allow microphone','red');
+      setCallState('idle');
+    });
+}
+</script>
+</body>
+</html>

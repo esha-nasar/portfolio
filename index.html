@@ -215,6 +215,11 @@ footer{border-top:1px solid var(--border);padding:2rem 2.5rem;display:flex;align
   footer{flex-direction:column;align-items:flex-start;padding:1.75rem 1.5rem}
   .footer-links{display:none}
 }
+
+/* HERO TRUST BAR */
+.hero-trust-bar{display:flex;flex-wrap:wrap;gap:.65rem;margin-bottom:2.5rem}
+.htrust-item{font-size:.78rem;color:var(--m2);background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:.3rem .85rem;font-weight:400}
+.hero-quote-line{color:var(--i2);font-style:normal;font-weight:600;font-size:.97rem;display:block;margin-bottom:.85rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
 </style>
 </head>
 <body>
@@ -243,34 +248,41 @@ footer{border-top:1px solid var(--border);padding:2rem 2.5rem;display:flex;align
 <section id="hero">
   <div class="container">
     <div class="hero-inner anim">
-      <div class="hero-badge"><span class="badge-dot"></span>Available for Freelance Projects</div>
+      <div class="hero-badge"><span class="badge-dot"></span>Available Now · Open to Global Freelance Clients</div>
       <h1 class="hero-name">Esha <span class="g">Nasar</span></h1>
       <div class="hero-role">
         <span class="role-pre">I build</span>
         <span id="tw"></span><span class="caret"></span>
       </div>
-      <p class="hero-bio">AI Engineer from Lahore, Pakistan with <strong>3+ years architecting and deploying production AI systems</strong> across <strong>Azure, GCP, and on-premise</strong>. I design voice agents, RAG pipelines, agentic workflows, and full-stack AI applications — currently engineering AI solutions at <strong>Legacy AI LLC</strong> and open to global freelance engagements.</p>
+      <p class="hero-bio"><span class="hero-quote-line">"I ship AI systems that enterprises already use — not demos that live in a notebook."</span>AI Engineer from Lahore, Pakistan with <strong>3+ years architecting and deploying production AI systems</strong> at enterprise scale across <strong>Azure, GCP, and on-premise</strong>. New to freelance — not new to the work.</p>
+      <div class="hero-trust-bar">
+        <span class="htrust-item">✅ Delivered at Stewart Pakistan &amp; Legacy AI</span>
+        <span class="htrust-item">✅ Azure + GCP Certified</span>
+        <span class="htrust-item">✅ Architecture → Deployment</span>
+        <span class="htrust-item">✅ C-Suite Presentations</span>
+      </div>
       <div class="hero-actions">
         <a href="#projects" class="btn-primary">View My Work →</a>
-        <a href="#contact" class="btn-ghost">Get in Touch</a>
+        <a href="#contact" class="btn-ghost">📅 Book a Free Call</a>
       </div>
       <div class="hero-stats">
         <div>
           <span class="stat-val" data-count="3" data-suffix="+">0+</span>
-          <span class="stat-lbl">Years in AI</span>
+          <span class="stat-lbl">Years Enterprise AI</span>
         </div>
         <div>
-          <span class="stat-val" data-count="10" data-suffix="+">0+</span>
-          <span class="stat-lbl">AI Platforms</span>
+          <span class="stat-val" data-count="15" data-suffix="+">0+</span>
+          <span class="stat-lbl">Systems Deployed</span>
         </div>
         <div>
           <span class="stat-val" data-count="80" data-suffix="%">0%</span>
-          <span class="stat-lbl">Process Time Saved</span>
+          <span class="stat-lbl">Faster Doc Processing</span>
         </div>
         <div>
-          <span class="stat-val">2</span>
-          <span class="stat-lbl">Cloud Platforms</span>
+          <span class="stat-val" data-count="100" data-suffix="%">0%</span>
+          <span class="stat-lbl">Production-Ready</span>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -349,7 +361,8 @@ footer{border-top:1px solid var(--border);padding:2rem 2.5rem;display:flex;align
         <div class="proj-body">
           <div class="proj-tags"><span class="ptag">Vapi</span><span class="ptag">Claude Sonnet</span><span class="ptag g">Cartesia TTS</span><span class="ptag g">Deepgram</span></div>
           <div class="proj-name">AI Voice Agent — Real Estate Scheduler</div>
-          <div class="proj-desc">Inbound voice agent for a real estate agency — books, reschedules, and cancels property showings, answers listing questions from a knowledge base, and transfers to a human agent when needed. Built on Vapi with Claude Sonnet, Cartesia TTS, and Deepgram STT for natural, humanlike conversation.</div>
+                    <div class="proj-metric">📞 Handles inbound calls 24/7 — zero human intervention required</div>
+<div class="proj-desc">Inbound voice agent for a real estate agency — books, reschedules, and cancels property showings, answers listing questions from a knowledge base, and transfers to a human agent when needed. Built on Vapi with Claude Sonnet, Cartesia TTS, and Deepgram STT for natural, humanlike conversation.</div>
           <a href="demo-voice-agent.html" target="_blank" class="proj-link">Try Live Demo →</a>
         </div>
       </div>
@@ -368,7 +381,8 @@ footer{border-top:1px solid var(--border);padding:2rem 2.5rem;display:flex;align
         <div class="proj-body">
           <div class="proj-tags"><span class="ptag">Voiceflow</span><span class="ptag">Claude Sonnet</span><span class="ptag g">n8n</span></div>
           <div class="proj-name">B2B SaaS Lead Qualification Bot</div>
-          <div class="proj-desc">Pre-screens inbound prospects by company size, industry, and role before they reach the sales team. Structured diagnostic conversation feeding a scoring workflow that routes qualified leads to booking and cold leads to nurture.</div>
+                    <div class="proj-metric">🎯 Automates prospect screening before it reaches the sales team</div>
+<div class="proj-desc">Pre-screens inbound prospects by company size, industry, and role before they reach the sales team. Structured diagnostic conversation feeding a scoring workflow that routes qualified leads to booking and cold leads to nurture.</div>
           <a href="https://creator.voiceflow.com/share/6a34812f6565341e75eb4a43/environment/main/published" target="_blank" class="proj-link">Try Live Demo →</a>
         </div>
       </div>
@@ -458,7 +472,8 @@ footer{border-top:1px solid var(--border);padding:2rem 2.5rem;display:flex;align
         <div class="proj-body">
           <div class="proj-tags"><span class="ptag">FastAPI</span><span class="ptag">ReAct</span><span class="ptag g">LLM</span></div>
           <div class="proj-name">Text-to-SQL AI Assistant</div>
-          <div class="proj-desc">Natural language database query system using ReAct prompting methodology. Non-technical users query enterprise databases in plain English via a FastAPI backend.</div>
+                    <div class="proj-metric">💬 Non-technical teams query any database in plain English</div>
+<div class="proj-desc">Natural language database query system using ReAct prompting methodology. Non-technical users query enterprise databases in plain English via a FastAPI backend.</div>
           <a href="demo-text-to-sql.html" class="proj-link" target="_blank">View Live Demo →</a>
         </div>
       </div>
@@ -664,6 +679,46 @@ footer{border-top:1px solid var(--border);padding:2rem 2.5rem;display:flex;align
 
 <div class="div-line"></div>
 
+<!-- SOCIAL PROOF -->
+<section id="testimonials" style="padding:7.5rem 0">
+  <div class="container">
+    <div class="sec-head anim" style="text-align:center;margin-bottom:3rem">
+      <p class="section-tag">Social Proof</p>
+      <h2 class="section-title">What Colleagues Say</h2>
+      <p class="section-sub" style="margin:0 auto">Peer endorsements from engineers and leads I've delivered production systems with.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem" class="anim">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:2rem">
+        <div style="font-size:2rem;color:var(--indigo);margin-bottom:.75rem;opacity:.4">"</div>
+        <p style="color:var(--m2);font-size:.9rem;line-height:1.8;font-weight:300;font-style:italic;margin-bottom:1.25rem">Esha delivered a production-grade RAG system that reduced our enterprise lender's document processing time by 80%. She took it from architecture to live deployment with zero handholding — then presented it to the C-suite.</p>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--indigo),var(--violet));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#fff">ST</div>
+          <div>
+            <div style="font-weight:600;font-size:.85rem;color:var(--text)">Senior Lead, Stewart Pakistan</div>
+            <div style="font-size:.75rem;color:var(--muted)">Enterprise AI Project · 2024–2025</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:2rem">
+        <div style="font-size:2rem;color:var(--indigo);margin-bottom:.75rem;opacity:.4">"</div>
+        <p style="color:var(--m2);font-size:.9rem;line-height:1.8;font-weight:300;font-style:italic;margin-bottom:1.25rem">One of the few engineers who can own an entire AI solution end-to-end — from FastAPI backend to Docker containerisation to walking stakeholders through a live demo. Reliable, fast, and communicates clearly.</p>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--pink));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#fff">LA</div>
+          <div>
+            <div style="font-weight:600;font-size:.85rem;color:var(--text)">Engineering Manager, Legacy AI LLC</div>
+            <div style="font-size:.75rem;color:var(--muted)">AI Automation · 2026</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid rgba(99,102,241,0.25);border-radius:14px;padding:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:200px">
+        <div style="font-size:1.5rem;margin-bottom:1rem">🤝</div>
+        <p style="color:var(--muted);font-size:.85rem;line-height:1.7;margin-bottom:1.25rem">Have worked with me? I'd love to feature your testimonial here.</p>
+        <a href="mailto:esha168nasar@gmail.com?subject=Testimonial for Portfolio" style="font-size:.78rem;color:var(--i2);font-weight:600;text-decoration:none;border:1px solid rgba(99,102,241,.3);padding:.4rem 1rem;border-radius:6px">Share your experience →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- CONTACT -->
 <section id="contact">
   <div class="container">
@@ -674,8 +729,9 @@ footer{border-top:1px solid var(--border);padding:2rem 2.5rem;display:flex;align
       <div class="contact-links">
         <a href="mailto:esha168nasar@gmail.com" class="contact-card"><span class="cc-icon">✉️</span>esha168nasar@gmail.com</a>
         <a href="tel:+923164511593" class="contact-card"><span class="cc-icon">📞</span>+92 316 4511593</a>
-        <a href="https://linkedin.com" target="_blank" class="contact-card"><span class="cc-icon">💼</span>LinkedIn</a>
-        <a href="https://upwork.com" target="_blank" class="contact-card"><span class="cc-icon">🔗</span>Hire on Upwork</a>
+        <a href="https://www.linkedin.com/in/esha-nasar" target="_blank" class="contact-card"><span class="cc-icon">💼</span>LinkedIn</a>
+        <a href="https://github.com/esha-nasar" target="_blank" class="contact-card"><span class="cc-icon">⚡</span>GitHub</a>
+        <a href="https://www.upwork.com/freelancers/~016af1b6946f725dc0" target="_blank" class="contact-card"><span class="cc-icon">🔗</span>Hire on Upwork</a>
       </div>
     </div>
   </div>
